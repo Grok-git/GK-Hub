@@ -6,277 +6,372 @@
   <link rel="icon" type="image/x-icon" href="GK.ico">
   <title>GK Hub</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
     body {
-      background: #0a0a0f;
+      background: #1a1a1a;
       color: #ffffff;
-      font-family: 'Inter', sans-serif;
-      line-height: 1.7;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
     }
 
-    .container { 
-      max-width: 1200px; 
-      margin: 0 auto; 
-      padding: 0 20px; 
-    }
-
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #1a1a22;
-      border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #4a9eff;
-      border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #6b5eff;
-    }
-
-    .modal-content::-webkit-scrollbar {
-      width: 7px;
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 20px;
     }
 
     header {
-      padding: 30px 0;
+      background: #212121;
+      padding: 16px 0;
+      border-bottom: 1px solid #2e2e2e;
+    }
+
+    .header-inner {
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
     .logo {
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      background: linear-gradient(90deg, #4a9eff, #7b5eff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
     }
 
     .hero {
       text-align: center;
-      padding: 160px 0 120px;
-    }
-    .hero h1 {
-      font-size: 4.5rem;
-      font-weight: 900;
-      margin-bottom: 20px;
-    }
-    .hero p {
-      font-size: 1.4rem;
-      color: #a0a0cc;
-      max-width: 620px;
-      margin: 0 auto 40px;
+      padding: 72px 0 56px;
     }
 
-    .loadstring-box {
-      background: #111118;
-      border: 2px solid #4a9eff;
-      border-radius: 18px;
-      padding: 30px 40px;
-      display: inline-block;
-      box-shadow: 0 0 50px rgba(74, 158, 255, 0.25);
-      width: 100%;
-      max-width: 560px;
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: #fff;
+      letter-spacing: -0.5px;
     }
-    .loadstring {
-      font-family: monospace;
-      font-size: 1.2rem;
-      color: #9cc0ff;
-      background: #1a1a22;
-      padding: 16px 20px;
-      border-radius: 12px;
-      margin-bottom: 20px;
+
+    .hero p {
+      font-size: 1rem;
+      color: #999;
+      margin-bottom: 36px;
+    }
+
+    .loadstring-card {
+      background: #2a2a2a;
+      border-radius: 14px;
+      overflow: hidden;
+      max-width: 480px;
+      margin: 0 auto;
+      border: 1px solid #3a3a3a;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.35);
       text-align: left;
-      overflow-x: auto;
-      white-space: nowrap;
     }
-    .copy-btn {
-      background: linear-gradient(90deg, #4a9eff, #6b5eff);
-      color: white;
-      border: none;
-      padding: 14px 40px;
-      font-size: 1.1rem;
+
+    .loadstring-bar {
+      background: #212121;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid #333;
+    }
+
+    .loadstring-bar .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #555;
+    }
+
+    .loadstring-bar .title {
+      font-size: 13px;
       font-weight: 600;
-      border-radius: 12px;
-      cursor: pointer;
-      transition: 0.3s;
-      width: 100%;
-      max-width: 320px;
+      color: #ccc;
+      margin-left: 4px;
     }
+
+    .loadstring-body {
+      padding: 16px;
+    }
+
+    .loadstring-code {
+      background: #1e1e1e;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+      font-size: 12.5px;
+      color: #d4d4d4;
+      line-height: 1.5;
+      word-break: break-all;
+      white-space: pre-wrap;
+      margin-bottom: 12px;
+      border: 1px solid #333;
+      user-select: all;
+    }
+
+    .copy-btn {
+      background: #333;
+      color: #fff;
+      border: none;
+      padding: 11px 0;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s ease;
+    }
+
     .copy-btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 10px 30px rgba(74, 158, 255, 0.4);
+      background: #404040;
+    }
+
+    .copy-btn.copied {
+      background: #2e7d32;
     }
 
     .features {
-      padding: 100px 0;
-      background: #111118;
+      padding: 48px 0 72px;
     }
+
     .section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
       text-align: center;
-      font-size: 2.8rem;
-      font-weight: 700;
-      margin-bottom: 70px;
     }
+
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 30px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
+
     .feature-card {
-      background: #1a1a22;
-      padding: 35px;
-      border-radius: 18px;
-      border: 1px solid #2a2a38;
-      transition: 0.4s;
+      background: #242424;
+      padding: 18px 16px;
+      border-radius: 10px;
+      border: 1px solid #333;
+      transition: border-color 0.15s;
     }
+
     .feature-card:hover {
-      border-color: #4a9eff;
-      transform: translateY(-10px);
+      border-color: #4a4a4a;
+    }
+
+    .feature-card h3 {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+
+    .feature-card p {
+      font-size: 12px;
+      color: #888;
     }
 
     footer {
       text-align: center;
-      padding: 80px 0;
+      padding: 32px 0;
+      border-top: 1px solid #2a2a2a;
       color: #666;
-      border-top: 1px solid #222;
-      font-size: 0.95rem;
+      font-size: 12px;
     }
+
+    .footer-links {
+      margin-top: 10px;
+    }
+
     .footer-links a {
-      color: #888;
-      margin: 0 15px;
+      color: #777;
+      margin: 0 10px;
       text-decoration: none;
-      transition: 0.3s;
+      font-size: 12px;
+      transition: color 0.15s;
     }
+
     .footer-links a:hover {
-      color: #4a9eff;
+      color: #ccc;
     }
 
     .modal {
       display: none;
       position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: rgba(0,0,0,0.92);
+      inset: 0;
+      background: rgba(0,0,0,0.8);
       z-index: 1000;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
+
     .modal-content {
-      background: #111118;
+      background: #242424;
       width: 100%;
-      max-width: 720px;
-      max-height: 88vh;
+      max-width: 560px;
+      max-height: 80vh;
       overflow-y: auto;
-      border-radius: 20px;
-      padding: 40px;
+      border-radius: 12px;
       border: 1px solid #333;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
     }
+
     .modal-header {
+      background: #1e1e1e;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 30px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid #2a2a38;
-    }
-    .modal-header h2 {
-      font-size: 1.8rem;
-      font-weight: 700;
-      background: linear-gradient(90deg, #4a9eff, #9b7eff);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .close-btn {
-      font-size: 36px;
-      cursor: pointer;
-      color: #777;
-      transition: 0.2s;
-    }
-    .close-btn:hover {
-      color: #ffffff;
-      transform: rotate(90deg);
+      border-bottom: 1px solid #333;
     }
 
-    .modal h3 {
-      margin: 28px 0 12px;
-      color: #4a9eff;
-      font-size: 1.25rem;
+    .modal-header h2 {
+      font-size: 14px;
+      font-weight: 600;
     }
-    .modal p {
-      color: #d0d0e0;
-      margin-bottom: 16px;
+
+    .close-btn {
+      font-size: 20px;
+      cursor: pointer;
+      color: #777;
+      line-height: 1;
     }
-    .modal strong {
-      color: #ffffff;
+
+    .close-btn:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-body h3 {
+      margin: 16px 0 6px;
+      color: #ddd;
+      font-size: 13px;
+    }
+
+    .modal-body h3:first-child {
+      margin-top: 0;
+    }
+
+    .modal-body p {
+      color: #999;
+      font-size: 12.5px;
+      margin-bottom: 10px;
+    }
+
+    .modal-body strong {
+      color: #eee;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #444;
+      border-radius: 3px;
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 {
+        font-size: 1.9rem;
+      }
+      .hero {
+        padding: 48px 0 40px;
+      }
+      .features-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="logo">GK HUB</div>
-    </header>
+  <header>
+    <div class="container header-inner">
+      <div class="logo">GK Hub</div>
+    </div>
+  </header>
 
+  <div class="container">
     <div class="hero">
       <h1>GK Hub</h1>
-      <p>The cleanest and most powerful Roblox script hub</p>
- 
-      <div class="loadstring-box">
-        <div class="loadstring">loadstring(game:HttpGet("https://pastefy.app/uqGH3KuL/raw", true))()</div>
-        <button class="copy-btn" onclick="copyLoadstring()">Copy Loadstring</button>
-      </div>
-    </div>
+      <p>Simple &amp; powerful free Roblox script hub</p>
 
-    <div class="features">
-      <div class="container">
-        <h2 class="section-title">Features</h2>
-        <div class="features-grid">
-          <div class="feature-card">
-            <h3>ESP</h3>
-            <p>Player names, team colors</p>
-          </div>
-          <div class="feature-card">
-            <h3>Fly</h3>
-            <p>Smooth and responsive flying system</p>
-          </div>
-          <div class="feature-card">
-            <h3>Speed Hack</h3>
-            <p>Adjustable walking and running speed</p>
-          </div>
-          <div class="feature-card">
-            <h3>Super Jump</h3>
-            <p>High power jumping ability</p>
-          </div>
-          <div class="feature-card">
-            <h3>Noclip</h3>
-            <p>Walk through walls and objects</p>
-          </div>
-          <div class="feature-card">
-            <h3>Player Tools</h3>
-            <p>Teleport and Attach to other players</p>
-          </div>
+      <div class="loadstring-card">
+        <div class="loadstring-bar">
+          <div class="dot"></div>
+          <div class="title">Loadstring</div>
+        </div>
+        <div class="loadstring-body">
+          <div class="loadstring-code" id="loadstringCode">loadstring(game:HttpGet("https://pastefy.app/vmwlLygW/raw", true))()</div>
+          <button class="copy-btn" onclick="copyLoadstring()">Copy Loadstring</button>
         </div>
       </div>
     </div>
 
-    <footer>
-      <p>GK Hub © 2026 • Official Website</p>
-      <div class="footer-links" style="margin-top: 15px;">
-        <a href="#" onclick="showTerms()">Terms of Service</a>
-        <a href="#" onclick="showPrivacy()">Privacy Policy</a>
+    <div class="features">
+      <h2 class="section-title">Features</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>ESP</h3>
+          <p>Names &amp; team colors</p>
+        </div>
+        <div class="feature-card">
+          <h3>Fly</h3>
+          <p>Smooth directional fly</p>
+        </div>
+        <div class="feature-card">
+          <h3>Speed</h3>
+          <p>Adjustable walk speed</p>
+        </div>
+        <div class="feature-card">
+          <h3>Super Jump</h3>
+          <p>High power jump</p>
+        </div>
+        <div class="feature-card">
+          <h3>Noclip</h3>
+          <p>Walk through walls</p>
+        </div>
+        <div class="feature-card">
+          <h3>Player Tools</h3>
+          <p>Teleport &amp; Attach</p>
+        </div>
       </div>
-    </footer>
+    </div>
   </div>
+
+  <footer>
+    <div class="container">
+      <p>GK Hub © 2026 · Free Script Hub</p>
+      <div class="footer-links">
+        <a href="#" onclick="showTerms()">Terms</a>
+        <a href="#" onclick="showPrivacy()">Privacy</a>
+      </div>
+    </div>
+  </footer>
 
   <div id="termsModal" class="modal">
     <div class="modal-content">
@@ -284,32 +379,17 @@
         <h2>Terms of Service</h2>
         <span class="close-btn" onclick="hideTerms()">×</span>
       </div>
-      <p><strong>Last Updated:</strong> May 25, 2026</p>
-      
-      <h3>1. Acceptance of Terms</h3>
-      <p>By accessing or using GK Hub, you agree to be bound by these Terms of Service. If you do not agree, you must immediately discontinue use of the script.</p>
-      
-      <h3>2. Disclaimer & No Warranty</h3>
-      <p>GK Hub is provided "as is" and "as available" without any warranties of any kind. We do not guarantee that the script will work without errors, interruptions, or detection by Roblox anti-cheat systems. We are not responsible for any account bans, game violations, data loss, or any other damages resulting from the use of this script.</p>
-      
-      <h3>3. Usage Restrictions</h3>
-      <p>You may use GK Hub only for personal, non-commercial purposes. You agree not to use it in ways that violate Roblox Terms of Service or any game rules. You are solely responsible for any consequences, including but not limited to account suspension or permanent ban.</p>
-      
-      <h3>4. No Malicious Intent</h3>
-      <p>GK Hub does not contain any viruses, malware, stealers, keyloggers, or harmful code. However, we cannot guarantee safety when used with third-party executors or injectors. Use at your own risk.</p>
-      
-      <h3>5. Limitation of Liability</h3>
-      <p>In no event shall GK Hub or its developers be liable for any indirect, incidental, special, or consequential damages arising out of or in connection with the use of this script.</p>
-      
-      <h3>6. Updates and Modifications</h3>
-      <p>We reserve the right to modify, update, or discontinue GK Hub at any time without prior notice. We may also update these Terms of Service at our discretion.</p>
-      
-      <h3>7. Termination</h3>
-      <p>We may terminate or suspend your access to GK Hub at any time, without notice, for any reason.</p>
-      
-      <p style="margin-top: 40px; color: #888; font-size: 0.95rem; text-align: center;">
-        By using GK Hub, you acknowledge that you understand and accept all risks involved, including potential loss of your Roblox account.
-      </p>
+      <div class="modal-body">
+        <p><strong>Last Updated:</strong> December 2026</p>
+        <h3>1. Acceptance</h3>
+        <p>By using GK Hub you agree to these terms. If not, stop using it immediately.</p>
+        <h3>2. Disclaimer</h3>
+        <p>Provided "as is". We are not responsible for bans or any damages.</p>
+        <h3>3. Usage</h3>
+        <p>Personal, non-commercial use only. You are responsible for any consequences.</p>
+        <h3>4. No Malware</h3>
+        <p>No viruses, stealers, or keyloggers. Use at your own risk with executors.</p>
+      </div>
     </div>
   </div>
 
@@ -319,42 +399,29 @@
         <h2>Privacy Policy</h2>
         <span class="close-btn" onclick="hidePrivacy()">×</span>
       </div>
-      <p><strong>Last Updated:</strong> May 25, 2026</p>
-      
-      <h3>1. Information We Collect</h3>
-      <p>GK Hub does not collect, store, or transmit any personal information, Roblox account data, IP address, or device information. The script runs entirely locally on your device.</p>
-      
-      <h3>2. Data Usage</h3>
-      <p>No data is sent to our servers. We do not track your activity, usage patterns, or any other information related to your Roblox account.</p>
-      
-      <h3>3. Third-Party Services</h3>
-      <p>GK Hub uses Pastefy to host the script file. We are not responsible for Pastefy’s privacy practices or security. Please review their privacy policy separately.</p>
-      
-      <h3>4. Security</h3>
-      <p>While we strive to provide a safe script, we cannot guarantee absolute security when using any Roblox exploit or injector. Users are responsible for their own account security.</p>
-      
-      <h3>5. Changes to Privacy Policy</h3>
-      <p>We may update this Privacy Policy from time to time. Continued use of GK Hub after changes constitutes acceptance of the new policy.</p>
-      
-      <p style="margin-top: 40px; color: #888; font-size: 0.95rem; text-align: center;">
-        If you have any questions, please contact us at <strong>
-        gkhub.roblox@gmail.com</strong>
-      </p>
+      <div class="modal-body">
+        <p><strong>Last Updated:</strong> December 2026</p>
+        <h3>1. Data Collection</h3>
+        <p>We collect nothing. Script runs entirely locally.</p>
+        <h3>2. Third-Party</h3>
+        <p>Hosted on Pastefy. Their privacy policy applies separately.</p>
+        <h3>3. Contact</h3>
+        <p>gkhub.roblox@gmail.com</p>
+      </div>
     </div>
   </div>
 
   <script>
     function copyLoadstring() {
-      const script = `loadstring(game:HttpGet("https://pastefy.app/uqGH3KuL/raw", true))()`;
+      const script = `loadstring(game:HttpGet("https://pastefy.app/vmwlLygW/raw", true))()`;
       navigator.clipboard.writeText(script).then(() => {
         const btn = document.querySelector('.copy-btn');
-        const original = btn.textContent;
-        btn.textContent = 'Copied Successfully!';
-        btn.style.background = '#22c55e';
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
         setTimeout(() => {
-          btn.textContent = original;
-          btn.style.background = '';
-        }, 2500);
+          btn.textContent = 'Copy Loadstring';
+          btn.classList.remove('copied');
+        }, 2000);
       });
     }
 
@@ -363,9 +430,9 @@
     function showPrivacy() { document.getElementById('privacyModal').style.display = 'flex'; }
     function hidePrivacy() { document.getElementById('privacyModal').style.display = 'none'; }
 
-    window.onclick = function(event) {
-      if (event.target.id === 'termsModal') hideTerms();
-      if (event.target.id === 'privacyModal') hidePrivacy();
+    window.onclick = function(e) {
+      if (e.target.id === 'termsModal') hideTerms();
+      if (e.target.id === 'privacyModal') hidePrivacy();
     }
   </script>
 </body>
