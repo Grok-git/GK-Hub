@@ -326,7 +326,7 @@
           <div class="title">Loadstring</div>
         </div>
         <div class="loadstring-body">
-          <div class="loadstring-code" id="loadstringCode">loadstring(game:HttpGet("https://pastefy.app/vmwlLygW/raw", true))()</div>
+          <div class="loadstring-code" id="loadstringCode">loadstring(game:HttpGet("https://raw.githubusercontent.com/Grok-git/GK-Hub/refs/heads/main/mobile.lua", true))()</div>
           <button class="copy-btn" onclick="copyLoadstring()">Copy Loadstring</button>
         </div>
       </div>
@@ -413,7 +413,7 @@
 
   <script>
     function copyLoadstring() {
-      const script = `loadstring(game:HttpGet("https://pastefy.app/vmwlLygW/raw", true))()`;
+      const script = `loadstring(game:HttpGet("https://raw.githubusercontent.com/Grok-git/GK-Hub/refs/heads/main/mobile.lua", true))()`;
       navigator.clipboard.writeText(script).then(() => {
         const btn = document.querySelector('.copy-btn');
         btn.textContent = 'Copied!';
