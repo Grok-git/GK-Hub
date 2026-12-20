@@ -828,7 +828,9 @@ local function SetupSuperJump(state)
     if not state then return end
     jumpConn = UserInputService.JumpRequest:Connect(function()
         if not Cheats.SuperJump.Enabled then return end
+        local hum = getHum()
         local root = getRoot()
+        if not hum or hum.FloorMaterial == Enum.Material.Air then return end
         if root then
             root.AssemblyLinearVelocity = Vector3.new(
                 root.AssemblyLinearVelocity.X,
