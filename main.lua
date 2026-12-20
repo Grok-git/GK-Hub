@@ -841,6 +841,35 @@ local function SetupSuperJump(state)
     end)
 end
 
+local antiVoidConn = nil
+local lastSafeCFrame = nil
+
+local function SetupAntiVoid(state)
+    if antiVoidConn then
+        antiVoidConn:Disconnect()
+        antiVoidConn = nil
+    end
+    lastSafeCFrame = nil
+    if not state then return end
+    antiVoidConn = RunService.Heartbeat:Connect(function()
+        local root = getRoot()
+        local hum = getHum()
+        if not root or not hum or hum.Health <= 0 then return end
+        local limit = math.max(workspace.FallenPartsDestroyHeight + 40, -10000)
+        if hum.FloorMaterial ~= Enum.Material.Air and root.Position.Y > limit + 60 then
+            lastSafeCFrame = root.CFrame
+        end
+        if root.Position.Y < limit and lastSafeCFrame then
+            root.AssemblyLinearVelocity = Vector3.zero
+            root.CFrame = lastSafeCFrame + Vector3.new(0, 5, 0)
+        end
+    end)
+end
+
+CreateToggle(UniversalPage, "Anti Void", false, function(v)
+    SetupAntiVoid(v)
+end)
+
 CreateToggle(UniversalPage, "ESP", false, function(v)
     Cheats.ESP.Enabled = v
     if not v then
@@ -1008,6 +1037,7 @@ CloseButton.MouseButton1Click:Connect(function()
     StopAttach()
     if noclipConnection then noclipConnection:Disconnect() end
     if jumpConn then jumpConn:Disconnect() end
+    if antiVoidConn then antiVoidConn:Disconnect() end
     for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
     ScreenGui:Destroy()
 end)
@@ -1041,6 +1071,7 @@ end)
 player.CharacterAdded:Connect(function(char)
     local hum = char:WaitForChild("Humanoid", 5)
     task.wait(0.3)
+    lastSafeCFrame = nil
     if Cheats.Speed.Enabled and hum then hum.WalkSpeed = Cheats.Speed.Value end
     if Cheats.Noclip.Enabled then ToggleNoclip(true) end
     if Cheats.Fly.Enabled then StartFly() end
