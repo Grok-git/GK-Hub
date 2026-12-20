@@ -65,10 +65,9 @@ local CurrentThemeName = "Dark"
 local Theme = Themes.Dark
 
 local FRAME_WIDTH = 360
-local FRAME_HEIGHT = 470
+local FRAME_HEIGHT = 490
 local BAR_HEIGHT = 38
 local TAB_HEIGHT = 34
-
 local OriginalWalkSpeed = 16
 
 local Cheats = {
@@ -85,6 +84,7 @@ local RivalsAimbot = {
     Smoothness = 0.12,
     AimPart = "Head",
     TeamCheck = false,
+    FriendCheck = true,
     WallCheck = true,
     Prediction = 0.14,
     MaxDistance = 1000,
@@ -106,6 +106,7 @@ local TabButtons = {}
 local AimbotTarget = nil
 local FOVCircle = nil
 local ThemedElements = {}
+local FriendCache = {}
 
 local function RegisterTheme(inst, prop, key)
     table.insert(ThemedElements, {inst = inst, prop = prop, key = key})
@@ -143,12 +144,48 @@ local function getTeamColor(plr)
     return Color3.fromRGB(220, 80, 80)
 end
 
+local function refreshFriend(plr)
+    if not plr or plr == player then return end
+    task.spawn(function()
+        local ok, res = pcall(function()
+            return player:IsFriendsWith(plr.UserId)
+        end)
+        if ok then
+            FriendCache[plr.UserId] = (res == true)
+        end
+    end)
+end
+
+for _, plr in ipairs(Players:GetPlayers()) do
+    refreshFriend(plr)
+end
+Players.PlayerAdded:Connect(refreshFriend)
+Players.PlayerRemoving:Connect(function(plr)
+    FriendCache[plr.UserId] = nil
+end)
+
 local function isEnemy(plr)
-    if plr == player then return false end
-    if not RivalsAimbot.TeamCheck then return true end
+    if not plr or plr == player then
+        return false
+    end
+    if RivalsAimbot.FriendCheck and FriendCache[plr.UserId] then
+        return false
+    end
+    if not RivalsAimbot.TeamCheck then
+        return true
+    end
     local myTeam = player.Team
     local theirTeam = plr.Team
-    if myTeam == nil or theirTeam == nil then
+    if not myTeam or not theirTeam then
+        return true
+    end
+    if player.Neutral or plr.Neutral then
+        return true
+    end
+    if myTeam.TeamColor and theirTeam.TeamColor then
+        if myTeam.TeamColor == theirTeam.TeamColor then
+            return false
+        end
         return true
     end
     return myTeam ~= theirTeam
@@ -173,7 +210,6 @@ local function BuildSunIcon(container, color)
     core.Parent = container
     Instance.new("UICorner", core).CornerRadius = UDim.new(1, 0)
     RegisterTheme(core, "BackgroundColor3", "IconColor")
-
     local dist = 8
     for i = 0, 7 do
         local angle = math.rad(i * 45)
@@ -202,7 +238,6 @@ local function BuildMoonIcon(container, color)
     moon.Parent = container
     Instance.new("UICorner", moon).CornerRadius = UDim.new(1, 0)
     RegisterTheme(moon, "BackgroundColor3", "IconColor")
-
     local cutout = Instance.new("Frame")
     cutout.Name = "Cutout"
     cutout.Size = UDim2.new(0, 12, 0, 12)
@@ -224,7 +259,7 @@ ScreenGui.Parent = playerGui
 local TitleBar = Instance.new("Frame")
 TitleBar.Name = "TitleBar"
 TitleBar.Size = UDim2.new(0, FRAME_WIDTH, 0, BAR_HEIGHT)
-TitleBar.Position = UDim2.new(0.5, -FRAME_WIDTH/2, 0.12, 0)
+TitleBar.Position = UDim2.new(0.5, -FRAME_WIDTH / 2, 0.12, 0)
 TitleBar.BackgroundColor3 = Theme.TitleBar
 TitleBar.BorderSizePixel = 0
 TitleBar.Active = true
@@ -269,7 +304,6 @@ IconContainer.Position = UDim2.new(0.5, -11, 0.5, -11)
 IconContainer.BackgroundTransparency = 1
 IconContainer.ClipsDescendants = false
 IconContainer.Parent = ThemeBtn
-
 BuildSunIcon(IconContainer, Theme.IconColor)
 
 local MinimizeButton = Instance.new("TextButton")
@@ -304,7 +338,7 @@ CloseButton.MouseLeave:Connect(function() CloseButton.TextColor3 = Theme.TextSec
 local MainFrame = Instance.new("Frame")
 MainFrame.Name = "MainFrame"
 MainFrame.Size = UDim2.new(0, FRAME_WIDTH, 0, FRAME_HEIGHT)
-MainFrame.Position = UDim2.new(0.5, -FRAME_WIDTH/2, 0.12, BAR_HEIGHT)
+MainFrame.Position = UDim2.new(0.5, -FRAME_WIDTH / 2, 0.12, BAR_HEIGHT)
 MainFrame.BackgroundColor3 = Theme.Main
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
@@ -884,7 +918,6 @@ local function StartFly()
     StopFly()
     local hum = getHum()
     if hum then hum.PlatformStand = true end
-
     flyConnection = RunService.RenderStepped:Connect(function()
         if not Cheats.Fly.Enabled then
             StopFly()
@@ -894,7 +927,6 @@ local function StartFly()
         local hum = getHum()
         if not root then return end
         if hum then hum.PlatformStand = true end
-
         local move = Vector3.zero
         if UserInputService:IsKeyDown(Enum.KeyCode.W) then move = move + Camera.CFrame.LookVector end
         if UserInputService:IsKeyDown(Enum.KeyCode.S) then move = move - Camera.CFrame.LookVector end
@@ -904,7 +936,6 @@ local function StartFly()
         if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
             move = move - Vector3.new(0, 1, 0)
         end
-
         if move.Magnitude > 0 then
             root.AssemblyLinearVelocity = move.Unit * Cheats.Fly.Speed
         else
@@ -990,6 +1021,10 @@ CreateToggle(RivalsPage, "Team Check", false, function(v)
     RivalsAimbot.TeamCheck = v
 end)
 
+CreateToggle(RivalsPage, "Friend Check", true, function(v)
+    RivalsAimbot.FriendCheck = v
+end)
+
 CreateToggle(RivalsPage, "Wall Check", true, function(v)
     RivalsAimbot.WallCheck = v
 end)
@@ -1027,7 +1062,7 @@ local infoLabel = Instance.new("TextLabel")
 infoLabel.Size = UDim2.new(1, 0, 0, 54)
 infoLabel.BackgroundColor3 = Theme.InfoBox
 infoLabel.BorderSizePixel = 0
-infoLabel.Text = "  Hold RMB to lock. Team Check OFF for FFA.\n  Lower Smoothness = faster snap.\n  Camera locked after game camera update."
+infoLabel.Text = "  Hold RMB to lock. Team Check OFF for FFA.\n  Friend Check skips Roblox friends.\n  Lower Smoothness = faster snap."
 infoLabel.TextColor3 = Theme.TextAccent
 infoLabel.TextSize = 11
 infoLabel.Font = Enum.Font.Gotham
@@ -1167,10 +1202,7 @@ RunService:BindToRenderStep("GKAimbot", Enum.RenderPriority.Camera.Value + 1, fu
     if dir.Magnitude < 0.05 then return end
 
     local smooth = math.clamp(RivalsAimbot.Smoothness, 0, 0.95)
-    local currentLook = Camera.CFrame.LookVector
-    local targetLook = dir.Unit
-    local blended = currentLook:Lerp(targetLook, 1 - smooth)
-
+    local blended = Camera.CFrame.LookVector:Lerp(dir.Unit, 1 - smooth)
     if blended.Magnitude > 0.001 then
         Camera.CFrame = CFrame.lookAt(camPos, camPos + blended)
     end
@@ -1226,7 +1258,6 @@ RunService.RenderStepped:Connect(function()
     for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
     ESPObjects = {}
     if not Cheats.ESP.Enabled or not HasDrawing then return end
-
     for _, plr in ipairs(Players:GetPlayers()) do
         if plr ~= player then
             local char = plr.Character
