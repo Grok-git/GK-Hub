@@ -107,4 +107,4 @@ if isMobile then
     return
 end
 
-loadstring(game:HttpGet("https://pastefy.app/1UYMVQ95/raw", true))()
+loadstring(game:HttpGet("https://raw.githubusercontent.com/Grok-git/GK-Hub/refs/heads/main/main.lua", true))()
