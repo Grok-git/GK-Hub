@@ -32,8 +32,6 @@ local Themes = {
         Danger = Color3.fromRGB(210, 75, 75),
         Knob = Color3.fromRGB(245, 245, 245),
         Border = Color3.fromRGB(50, 50, 50),
-        FOV = Color3.fromRGB(88, 140, 220),
-        InfoBox = Color3.fromRGB(35, 40, 48),
         IconColor = Color3.fromRGB(240, 200, 80),
     },
     Light = {
@@ -55,8 +53,6 @@ local Themes = {
         Danger = Color3.fromRGB(200, 60, 60),
         Knob = Color3.fromRGB(255, 255, 255),
         Border = Color3.fromRGB(220, 220, 225),
-        FOV = Color3.fromRGB(70, 120, 210),
-        InfoBox = Color3.fromRGB(230, 235, 245),
         IconColor = Color3.fromRGB(90, 100, 140),
     },
 }
@@ -78,21 +74,6 @@ local Cheats = {
     Noclip = {Enabled = false},
 }
 
-local RivalsAimbot = {
-    Enabled = false,
-    FOV = 150,
-    Smoothness = 0.12,
-    AimPart = "Head",
-    TeamCheck = false,
-    FriendCheck = true,
-    WallCheck = true,
-    Prediction = 0.14,
-    MaxDistance = 1000,
-    ShowFOV = true,
-    Activation = "HoldRMB",
-    Sticky = true,
-}
-
 local noclipConnection = nil
 local TargetPlayer = nil
 local AttachConnection = nil
@@ -103,10 +84,7 @@ local HasDrawing = false
 local CurrentTab = "Universal"
 local Tabs = {}
 local TabButtons = {}
-local AimbotTarget = nil
-local FOVCircle = nil
 local ThemedElements = {}
-local FriendCache = {}
 
 local function RegisterTheme(inst, prop, key)
     table.insert(ThemedElements, {inst = inst, prop = prop, key = key})
@@ -142,53 +120,6 @@ local function getTeamColor(plr)
         return plr.Team.TeamColor.Color
     end
     return Color3.fromRGB(220, 80, 80)
-end
-
-local function refreshFriend(plr)
-    if not plr or plr == player then return end
-    task.spawn(function()
-        local ok, res = pcall(function()
-            return player:IsFriendsWith(plr.UserId)
-        end)
-        if ok then
-            FriendCache[plr.UserId] = (res == true)
-        end
-    end)
-end
-
-for _, plr in ipairs(Players:GetPlayers()) do
-    refreshFriend(plr)
-end
-Players.PlayerAdded:Connect(refreshFriend)
-Players.PlayerRemoving:Connect(function(plr)
-    FriendCache[plr.UserId] = nil
-end)
-
-local function isEnemy(plr)
-    if not plr or plr == player then
-        return false
-    end
-    if RivalsAimbot.FriendCheck and FriendCache[plr.UserId] then
-        return false
-    end
-    if not RivalsAimbot.TeamCheck then
-        return true
-    end
-    local myTeam = player.Team
-    local theirTeam = plr.Team
-    if not myTeam or not theirTeam then
-        return true
-    end
-    if player.Neutral or plr.Neutral then
-        return true
-    end
-    if myTeam.TeamColor and theirTeam.TeamColor then
-        if myTeam.TeamColor == theirTeam.TeamColor then
-            return false
-        end
-        return true
-    end
-    return myTeam ~= theirTeam
 end
 
 local function ClearChildren(parent)
@@ -396,7 +327,6 @@ local function ApplyTheme(name)
     else
         BuildMoonIcon(IconContainer, Theme.IconColor)
     end
-    if FOVCircle then FOVCircle.Color = Theme.FOV end
 end
 
 ThemeBtn.MouseButton1Click:Connect(function()
@@ -406,7 +336,7 @@ end)
 local function CreateTab(name, order)
     local btn = Instance.new("TextButton")
     btn.Name = name
-    btn.Size = UDim2.new(0.5, 0, 1, 0)
+    btn.Size = UDim2.new(1, 0, 1, 0)
     btn.BackgroundColor3 = Theme.TabBar
     btn.BorderSizePixel = 0
     btn.Text = name
@@ -638,10 +568,8 @@ local function CreateSlider(parent, text, min, max, default, step, callback)
 
     local function setValue(v)
         v = math.clamp(v, min, max)
-        if step >= 1 then
-            v = math.floor(v / step + 0.5) * step
-        else
-            v = math.floor(v / step + 0.5) * step
+        v = math.floor(v / step + 0.5) * step
+        if step < 1 then
             v = math.floor(v * 1000 + 0.5) / 1000
         end
         value = v
@@ -683,59 +611,7 @@ local function CreateSlider(parent, text, min, max, default, step, callback)
     return frame
 end
 
-local function CreateDropdown(parent, text, options, default, callback)
-    local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, 0, 0, 38)
-    frame.BackgroundColor3 = Theme.Card
-    frame.BorderSizePixel = 0
-    frame.Parent = parent
-    Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 8)
-    RegisterTheme(frame, "BackgroundColor3", "Card")
-
-    local label = Instance.new("TextLabel")
-    label.Size = UDim2.new(0.42, 0, 1, 0)
-    label.Position = UDim2.new(0, 12, 0, 0)
-    label.BackgroundTransparency = 1
-    label.Text = text
-    label.TextColor3 = Theme.TextPrimary
-    label.TextSize = 13
-    label.Font = Enum.Font.Gotham
-    label.TextXAlignment = Enum.TextXAlignment.Left
-    label.Parent = frame
-    RegisterTheme(label, "TextColor3", "TextPrimary")
-
-    local idx = 1
-    for i, opt in ipairs(options) do
-        if opt == default then idx = i break end
-    end
-
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0.5, 0, 0, 26)
-    btn.Position = UDim2.new(0.48, 0, 0.5, -13)
-    btn.BackgroundColor3 = Theme.Input
-    btn.BorderSizePixel = 0
-    btn.Text = "  " .. options[idx] .. "  ▸"
-    btn.TextColor3 = Theme.TextPrimary
-    btn.TextSize = 12
-    btn.Font = Enum.Font.Gotham
-    btn.TextXAlignment = Enum.TextXAlignment.Left
-    btn.AutoButtonColor = false
-    btn.Parent = frame
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
-    RegisterTheme(btn, "BackgroundColor3", "Input")
-    RegisterTheme(btn, "TextColor3", "TextPrimary")
-
-    btn.MouseButton1Click:Connect(function()
-        idx = idx % #options + 1
-        btn.Text = "  " .. options[idx] .. "  ▸"
-        if callback then callback(options[idx]) end
-    end)
-
-    return frame
-end
-
 local UniversalPage = CreateTab("Universal", 1)
-local RivalsPage = CreateTab("Rivals", 2)
 
 Tabs["Universal"].Visible = true
 TabButtons["Universal"].TextColor3 = Theme.TextPrimary
@@ -1003,211 +879,6 @@ CreateSlider(UniversalPage, "Walk Speed", 16, 150, 50, 1, function(v)
     end
 end)
 
-CreateSection(RivalsPage, "  RIVALS AIMBOT")
-
-CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
-    RivalsAimbot.Enabled = v
-    if not v then
-        AimbotTarget = nil
-        if FOVCircle then FOVCircle.Visible = false end
-    end
-end)
-
-CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
-    RivalsAimbot.ShowFOV = v
-end)
-
-CreateToggle(RivalsPage, "Team Check", false, function(v)
-    RivalsAimbot.TeamCheck = v
-end)
-
-CreateToggle(RivalsPage, "Friend Check", true, function(v)
-    RivalsAimbot.FriendCheck = v
-end)
-
-CreateToggle(RivalsPage, "Wall Check", true, function(v)
-    RivalsAimbot.WallCheck = v
-end)
-
-CreateToggle(RivalsPage, "Sticky Target", true, function(v)
-    RivalsAimbot.Sticky = v
-end)
-
-CreateDropdown(RivalsPage, "Aim Part", {"Head", "UpperTorso", "HumanoidRootPart"}, "Head", function(v)
-    RivalsAimbot.AimPart = v
-end)
-
-CreateDropdown(RivalsPage, "Activation", {"Always", "HoldRMB", "HoldLMB"}, "HoldRMB", function(v)
-    RivalsAimbot.Activation = v
-end)
-
-CreateSlider(RivalsPage, "FOV", 30, 400, 150, 5, function(v)
-    RivalsAimbot.FOV = v
-    if FOVCircle then FOVCircle.Radius = v end
-end)
-
-CreateSlider(RivalsPage, "Smoothness", 0.01, 1.0, 0.12, 0.01, function(v)
-    RivalsAimbot.Smoothness = v
-end)
-
-CreateSlider(RivalsPage, "Prediction", 0, 0.5, 0.14, 0.01, function(v)
-    RivalsAimbot.Prediction = v
-end)
-
-CreateSlider(RivalsPage, "Max Distance", 50, 2000, 1000, 25, function(v)
-    RivalsAimbot.MaxDistance = v
-end)
-
-local infoLabel = Instance.new("TextLabel")
-infoLabel.Size = UDim2.new(1, 0, 0, 54)
-infoLabel.BackgroundColor3 = Theme.InfoBox
-infoLabel.BorderSizePixel = 0
-infoLabel.Text = "  Hold RMB to lock. Team Check OFF for FFA.\n  Friend Check skips Roblox friends.\n  Lower Smoothness = faster snap."
-infoLabel.TextColor3 = Theme.TextAccent
-infoLabel.TextSize = 11
-infoLabel.Font = Enum.Font.Gotham
-infoLabel.TextXAlignment = Enum.TextXAlignment.Left
-infoLabel.TextYAlignment = Enum.TextYAlignment.Center
-infoLabel.Parent = RivalsPage
-Instance.new("UICorner", infoLabel).CornerRadius = UDim.new(0, 8)
-RegisterTheme(infoLabel, "BackgroundColor3", "InfoBox")
-RegisterTheme(infoLabel, "TextColor3", "TextAccent")
-
-if HasDrawing then
-    FOVCircle = Drawing.new("Circle")
-    FOVCircle.Thickness = 1.5
-    FOVCircle.NumSides = 64
-    FOVCircle.Radius = RivalsAimbot.FOV
-    FOVCircle.Filled = false
-    FOVCircle.Color = Theme.FOV
-    FOVCircle.Transparency = 0.65
-    FOVCircle.Visible = false
-end
-
-local function isVisible(targetPart)
-    if not RivalsAimbot.WallCheck then return true end
-    local origin = Camera.CFrame.Position
-    local direction = targetPart.Position - origin
-    local rayParams = RaycastParams.new()
-    rayParams.FilterType = Enum.RaycastFilterType.Exclude
-    rayParams.FilterDescendantsInstances = {player.Character}
-    rayParams.IgnoreWater = true
-    local result = workspace:Raycast(origin, direction, rayParams)
-    if not result then return true end
-    return result.Instance:IsDescendantOf(targetPart.Parent)
-end
-
-local function getAimPosition(char)
-    local part = char:FindFirstChild(RivalsAimbot.AimPart)
-        or char:FindFirstChild("Head")
-        or char:FindFirstChild("HumanoidRootPart")
-    if not part then return nil end
-    local pos = part.Position
-    if RivalsAimbot.Prediction > 0 then
-        local root = char:FindFirstChild("HumanoidRootPart")
-        if root then
-            pos = pos + root.AssemblyLinearVelocity * RivalsAimbot.Prediction
-        end
-    end
-    return pos, part
-end
-
-local function getClosestTarget()
-    local center = Camera.ViewportSize / 2
-    local closest, bestAimPos, closestDist = nil, nil, RivalsAimbot.FOV
-    local myRoot = getRoot()
-    if not myRoot then return nil end
-
-    if RivalsAimbot.Sticky and AimbotTarget and AimbotTarget.Character then
-        local hum = AimbotTarget.Character:FindFirstChildOfClass("Humanoid")
-        if hum and hum.Health > 0 and isEnemy(AimbotTarget) then
-            local aimPos, part = getAimPosition(AimbotTarget.Character)
-            if aimPos and part and isVisible(part) then
-                local screenPos, onScreen = worldToScreen(aimPos)
-                if onScreen then
-                    local dist = (screenPos - center).Magnitude
-                    if dist <= RivalsAimbot.FOV and (myRoot.Position - aimPos).Magnitude <= RivalsAimbot.MaxDistance then
-                        return AimbotTarget, aimPos
-                    end
-                end
-            end
-        end
-        AimbotTarget = nil
-    end
-
-    for _, plr in ipairs(Players:GetPlayers()) do
-        if isEnemy(plr) and plr.Character then
-            local hum = plr.Character:FindFirstChildOfClass("Humanoid")
-            if hum and hum.Health > 0 then
-                local aimPos, part = getAimPosition(plr.Character)
-                if aimPos and part and isVisible(part) then
-                    local worldDist = (myRoot.Position - aimPos).Magnitude
-                    if worldDist <= RivalsAimbot.MaxDistance then
-                        local screenPos, onScreen = worldToScreen(aimPos)
-                        if onScreen then
-                            local dist = (screenPos - center).Magnitude
-                            if dist < closestDist then
-                                closestDist = dist
-                                closest = plr
-                                bestAimPos = aimPos
-                            end
-                        end
-                    end
-                end
-            end
-        end
-    end
-
-    if closest and bestAimPos then
-        AimbotTarget = closest
-        return closest, bestAimPos
-    end
-    return nil
-end
-
-local function isActivationHeld()
-    local mode = RivalsAimbot.Activation
-    if mode == "Always" then return true end
-    if mode == "HoldRMB" then
-        return UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton2)
-    end
-    if mode == "HoldLMB" then
-        return UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1)
-    end
-    return false
-end
-
-pcall(function()
-    RunService:UnbindFromRenderStep("GKAimbot")
-end)
-
-RunService:BindToRenderStep("GKAimbot", Enum.RenderPriority.Camera.Value + 1, function()
-    if FOVCircle then
-        FOVCircle.Position = Camera.ViewportSize / 2
-        FOVCircle.Radius = RivalsAimbot.FOV
-        FOVCircle.Visible = RivalsAimbot.Enabled and RivalsAimbot.ShowFOV
-    end
-
-    if not RivalsAimbot.Enabled then return end
-    if not isActivationHeld() then
-        AimbotTarget = nil
-        return
-    end
-
-    local target, aimPos = getClosestTarget()
-    if not target or not aimPos then return end
-
-    local camPos = Camera.CFrame.Position
-    local dir = aimPos - camPos
-    if dir.Magnitude < 0.05 then return end
-
-    local smooth = math.clamp(RivalsAimbot.Smoothness, 0, 0.95)
-    local blended = Camera.CFrame.LookVector:Lerp(dir.Unit, 1 - smooth)
-    if blended.Magnitude > 0.001 then
-        Camera.CFrame = CFrame.lookAt(camPos, camPos + blended)
-    end
-end)
-
 local R15_Bones = {
     {"Head", "UpperTorso"}, {"UpperTorso", "LowerTorso"},
     {"UpperTorso", "LeftUpperArm"}, {"LeftUpperArm", "LeftLowerArm"}, {"LeftLowerArm", "LeftHand"},
@@ -1336,8 +1007,6 @@ CloseButton.MouseButton1Click:Connect(function()
     if noclipConnection then noclipConnection:Disconnect() end
     if jumpConn then jumpConn:Disconnect() end
     for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
-    if FOVCircle then pcall(function() FOVCircle:Remove() end) end
-    pcall(function() RunService:UnbindFromRenderStep("GKAimbot") end)
     ScreenGui:Destroy()
 end)
 
