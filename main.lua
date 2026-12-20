@@ -312,16 +312,16 @@ MainFrame.BackgroundColor3 = Theme.Main
 MainFrame.BorderSizePixel = 0
 MainFrame.ClipsDescendants = true
 MainFrame.Parent = ScreenGui
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
 RegisterTheme(MainFrame, "BackgroundColor3", "Main")
 
-local MainBottomCorner = Instance.new("Frame")
-MainBottomCorner.Size = UDim2.new(1, 0, 0, 12)
-MainBottomCorner.Position = UDim2.new(0, 0, 1, -12)
-MainBottomCorner.BackgroundColor3 = Theme.Main
-MainBottomCorner.BorderSizePixel = 0
-MainBottomCorner.Parent = MainFrame
-Instance.new("UICorner", MainBottomCorner).CornerRadius = UDim.new(0, 10)
-RegisterTheme(MainBottomCorner, "BackgroundColor3", "Main")
+local MainTopFix = Instance.new("Frame")
+MainTopFix.Size = UDim2.new(1, 0, 0, 12)
+MainTopFix.Position = UDim2.new(0, 0, 0, 0)
+MainTopFix.BackgroundColor3 = Theme.Main
+MainTopFix.BorderSizePixel = 0
+MainTopFix.Parent = MainFrame
+RegisterTheme(MainTopFix, "BackgroundColor3", "Main")
 
 local TabBar = Instance.new("Frame")
 TabBar.Name = "TabBar"
@@ -681,12 +681,17 @@ local function CreateDropdown(parent, text, options, default, callback)
     label.Parent = frame
     RegisterTheme(label, "TextColor3", "TextPrimary")
 
+    local idx = 1
+    for i, opt in ipairs(options) do
+        if opt == default then idx = i break end
+    end
+
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0.5, 0, 0, 26)
     btn.Position = UDim2.new(0.48, 0, 0.5, -13)
     btn.BackgroundColor3 = Theme.Input
     btn.BorderSizePixel = 0
-    btn.Text = "  " .. default
+    btn.Text = "  " .. options[idx] .. "  ▸"
     btn.TextColor3 = Theme.TextPrimary
     btn.TextSize = 12
     btn.Font = Enum.Font.Gotham
@@ -697,83 +702,15 @@ local function CreateDropdown(parent, text, options, default, callback)
     RegisterTheme(btn, "BackgroundColor3", "Input")
     RegisterTheme(btn, "TextColor3", "TextPrimary")
 
-    local arrow = Instance.new("TextLabel")
-    arrow.Size = UDim2.new(0, 20, 1, 0)
-    arrow.Position = UDim2.new(1, -22, 0, 0)
-    arrow.BackgroundTransparency = 1
-    arrow.Text = "▾"
-    arrow.TextColor3 = Theme.TextSecondary
-    arrow.TextSize = 12
-    arrow.Font = Enum.Font.Gotham
-    arrow.Parent = btn
-    RegisterTheme(arrow, "TextColor3", "TextSecondary")
-
-    local current = default
-    local open = false
-    local dropFrame = nil
-
-    local function closeDrop()
-        if dropFrame then dropFrame:Destroy() dropFrame = nil end
-        open = false
-        arrow.Text = "▾"
-    end
-
     btn.MouseButton1Click:Connect(function()
-        if open then closeDrop() return end
-        open = true
-        arrow.Text = "▴"
-
-        dropFrame = Instance.new("Frame")
-        dropFrame.Size = UDim2.new(0, btn.AbsoluteSize.X, 0, #options * 30 + 4)
-        dropFrame.Position = UDim2.new(0, btn.AbsolutePosition.X - MainFrame.AbsolutePosition.X, 0, btn.AbsolutePosition.Y - MainFrame.AbsolutePosition.Y + 30)
-        dropFrame.BackgroundColor3 = Theme.Card
-        dropFrame.BorderSizePixel = 0
-        dropFrame.ZIndex = 60
-        dropFrame.Parent = MainFrame
-        Instance.new("UICorner", dropFrame).CornerRadius = UDim.new(0, 8)
-
-        local stroke = Instance.new("UIStroke")
-        stroke.Color = Theme.Border
-        stroke.Thickness = 1
-        stroke.Parent = dropFrame
-
-        local dList = Instance.new("UIListLayout")
-        dList.Padding = UDim.new(0, 2)
-        dList.Parent = dropFrame
-
-        local dPad = Instance.new("UIPadding")
-        dPad.PaddingTop = UDim.new(0, 4)
-        dPad.PaddingBottom = UDim.new(0, 4)
-        dPad.PaddingLeft = UDim.new(0, 4)
-        dPad.PaddingRight = UDim.new(0, 4)
-        dPad.Parent = dropFrame
-
-        for _, opt in ipairs(options) do
-            local optBtn = Instance.new("TextButton")
-            optBtn.Size = UDim2.new(1, 0, 0, 28)
-            optBtn.BackgroundColor3 = (opt == current) and Theme.AccentDim or Theme.Card
-            optBtn.BorderSizePixel = 0
-            optBtn.Text = "  " .. opt
-            optBtn.TextColor3 = Theme.TextPrimary
-            optBtn.TextSize = 12
-            optBtn.Font = Enum.Font.Gotham
-            optBtn.TextXAlignment = Enum.TextXAlignment.Left
-            optBtn.ZIndex = 61
-            optBtn.AutoButtonColor = false
-            optBtn.Parent = dropFrame
-            Instance.new("UICorner", optBtn).CornerRadius = UDim.new(0, 5)
-
-            optBtn.MouseButton1Click:Connect(function()
-                current = opt
-                btn.Text = "  " .. opt
-                if callback then callback(opt) end
-                closeDrop()
-            end)
-        end
+        idx = idx % #options + 1
+        btn.Text = "  " .. options[idx] .. "  ▸"
+        if callback then callback(options[idx]) end
     end)
 
     return frame
 end
+
 
 local UniversalPage = CreateTab("Universal", 1)
 local RivalsPage = CreateTab("Rivals", 2)
@@ -1163,9 +1100,11 @@ local function getAimPosition(char)
 end
 
 local function getClosestTarget()
-    local mousePos = UserInputService:GetMouseLocation()
+    local vp = Camera.ViewportSize
+    local center = Vector2.new(vp.X / 2, vp.Y / 2)
     local closest = nil
     local closestDist = RivalsAimbot.FOV
+    local bestAimPos = nil
     local myRoot = getRoot()
     if not myRoot then return nil end
 
@@ -1176,7 +1115,7 @@ local function getClosestTarget()
             if aimPos and part and isVisible(part) then
                 local screenPos, onScreen = worldToScreen(aimPos)
                 if onScreen then
-                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
                     if dist <= RivalsAimbot.FOV then
                         local worldDist = (myRoot.Position - aimPos).Magnitude
                         if worldDist <= RivalsAimbot.MaxDistance then
@@ -1199,10 +1138,11 @@ local function getClosestTarget()
                     if worldDist <= RivalsAimbot.MaxDistance then
                         local screenPos, onScreen = worldToScreen(aimPos)
                         if onScreen then
-                            local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
+                            local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
                             if dist < closestDist then
                                 closestDist = dist
                                 closest = plr
+                                bestAimPos = aimPos
                             end
                         end
                     end
@@ -1211,10 +1151,9 @@ local function getClosestTarget()
         end
     end
 
-    if closest then
+    if closest and bestAimPos then
         AimbotTarget = closest
-        local aimPos = getAimPosition(closest.Character)
-        return closest, aimPos
+        return closest, bestAimPos
     end
     return nil
 end
@@ -1231,10 +1170,10 @@ local function isActivationHeld()
     return false
 end
 
-RunService.RenderStepped:Connect(function()
+RunService.RenderStepped:Connect(function(dt)
     if FOVCircle then
-        local mousePos = UserInputService:GetMouseLocation()
-        FOVCircle.Position = mousePos
+        local vp = Camera.ViewportSize
+        FOVCircle.Position = Vector2.new(vp.X / 2, vp.Y / 2)
         FOVCircle.Radius = RivalsAimbot.FOV
         FOVCircle.Visible = RivalsAimbot.Enabled and RivalsAimbot.ShowFOV
     end
@@ -1248,14 +1187,18 @@ RunService.RenderStepped:Connect(function()
     local target, aimPos = getClosestTarget()
     if not target or not aimPos then return end
 
-    local screenPos, onScreen = worldToScreen(aimPos)
-    if not onScreen then return end
+    local camPos = Camera.CFrame.Position
+    local dir = (aimPos - camPos)
+    if dir.Magnitude < 0.01 then return end
+    dir = dir.Unit
 
-    local mousePos = UserInputService:GetMouseLocation()
-    local delta = Vector2.new(screenPos.X, screenPos.Y) - mousePos
-    local smooth = math.clamp(RivalsAimbot.Smoothness, 0.01, 1)
-    local move = delta * (1 - smooth)
-    mousemoverel(move.X * 0.35, move.Y * 0.35)
+    local smooth = math.clamp(RivalsAimbot.Smoothness, 0, 0.98)
+    local look = Camera.CFrame.LookVector
+    local blended = look:Lerp(dir, 1 - smooth)
+
+    if blended.Magnitude > 0.001 then
+        Camera.CFrame = CFrame.new(camPos, camPos + blended)
+    end
 end)
 
 local R15_Bones = {
