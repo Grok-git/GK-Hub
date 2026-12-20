@@ -14,50 +14,50 @@ end
 
 local Themes = {
     Dark = {
-        TitleBar      = Color3.fromRGB(24, 24, 24),
-        Main          = Color3.fromRGB(30, 30, 30),
-        TabBar        = Color3.fromRGB(26, 26, 26),
-        TabActive     = Color3.fromRGB(36, 36, 36),
-        Card          = Color3.fromRGB(40, 40, 40),
-        CardHover     = Color3.fromRGB(46, 46, 46),
-        Input         = Color3.fromRGB(48, 48, 48),
-        Track         = Color3.fromRGB(55, 55, 55),
-        Accent        = Color3.fromRGB(88, 140, 220),
-        AccentDim     = Color3.fromRGB(60, 100, 165),
-        AccentSoft    = Color3.fromRGB(120, 165, 235),
-        TextPrimary   = Color3.fromRGB(235, 235, 235),
+        TitleBar = Color3.fromRGB(24, 24, 24),
+        Main = Color3.fromRGB(30, 30, 30),
+        TabBar = Color3.fromRGB(26, 26, 26),
+        TabActive = Color3.fromRGB(36, 36, 36),
+        Card = Color3.fromRGB(40, 40, 40),
+        CardHover = Color3.fromRGB(46, 46, 46),
+        Input = Color3.fromRGB(48, 48, 48),
+        Track = Color3.fromRGB(55, 55, 55),
+        Accent = Color3.fromRGB(88, 140, 220),
+        AccentDim = Color3.fromRGB(60, 100, 165),
+        AccentSoft = Color3.fromRGB(120, 165, 235),
+        TextPrimary = Color3.fromRGB(235, 235, 235),
         TextSecondary = Color3.fromRGB(160, 160, 160),
-        TextMuted     = Color3.fromRGB(110, 110, 110),
-        TextAccent    = Color3.fromRGB(140, 175, 230),
-        Danger        = Color3.fromRGB(210, 75, 75),
-        Knob          = Color3.fromRGB(245, 245, 245),
-        Border        = Color3.fromRGB(50, 50, 50),
-        FOV           = Color3.fromRGB(88, 140, 220),
-        InfoBox       = Color3.fromRGB(35, 40, 48),
-        IconColor     = Color3.fromRGB(240, 200, 80),
+        TextMuted = Color3.fromRGB(110, 110, 110),
+        TextAccent = Color3.fromRGB(140, 175, 230),
+        Danger = Color3.fromRGB(210, 75, 75),
+        Knob = Color3.fromRGB(245, 245, 245),
+        Border = Color3.fromRGB(50, 50, 50),
+        FOV = Color3.fromRGB(88, 140, 220),
+        InfoBox = Color3.fromRGB(35, 40, 48),
+        IconColor = Color3.fromRGB(240, 200, 80),
     },
     Light = {
-        TitleBar      = Color3.fromRGB(245, 245, 247),
-        Main          = Color3.fromRGB(235, 235, 238),
-        TabBar        = Color3.fromRGB(240, 240, 243),
-        TabActive     = Color3.fromRGB(255, 255, 255),
-        Card          = Color3.fromRGB(255, 255, 255),
-        CardHover     = Color3.fromRGB(248, 248, 250),
-        Input         = Color3.fromRGB(242, 242, 245),
-        Track         = Color3.fromRGB(210, 210, 215),
-        Accent        = Color3.fromRGB(70, 120, 210),
-        AccentDim     = Color3.fromRGB(55, 100, 180),
-        AccentSoft    = Color3.fromRGB(100, 145, 220),
-        TextPrimary   = Color3.fromRGB(30, 30, 35),
+        TitleBar = Color3.fromRGB(245, 245, 247),
+        Main = Color3.fromRGB(235, 235, 238),
+        TabBar = Color3.fromRGB(240, 240, 243),
+        TabActive = Color3.fromRGB(255, 255, 255),
+        Card = Color3.fromRGB(255, 255, 255),
+        CardHover = Color3.fromRGB(248, 248, 250),
+        Input = Color3.fromRGB(242, 242, 245),
+        Track = Color3.fromRGB(210, 210, 215),
+        Accent = Color3.fromRGB(70, 120, 210),
+        AccentDim = Color3.fromRGB(55, 100, 180),
+        AccentSoft = Color3.fromRGB(100, 145, 220),
+        TextPrimary = Color3.fromRGB(30, 30, 35),
         TextSecondary = Color3.fromRGB(100, 100, 110),
-        TextMuted     = Color3.fromRGB(140, 140, 150),
-        TextAccent    = Color3.fromRGB(60, 110, 190),
-        Danger        = Color3.fromRGB(200, 60, 60),
-        Knob          = Color3.fromRGB(255, 255, 255),
-        Border        = Color3.fromRGB(220, 220, 225),
-        FOV           = Color3.fromRGB(70, 120, 210),
-        InfoBox       = Color3.fromRGB(230, 235, 245),
-        IconColor     = Color3.fromRGB(90, 100, 140),
+        TextMuted = Color3.fromRGB(140, 140, 150),
+        TextAccent = Color3.fromRGB(60, 110, 190),
+        Danger = Color3.fromRGB(200, 60, 60),
+        Knob = Color3.fromRGB(255, 255, 255),
+        Border = Color3.fromRGB(220, 220, 225),
+        FOV = Color3.fromRGB(70, 120, 210),
+        InfoBox = Color3.fromRGB(230, 235, 245),
+        IconColor = Color3.fromRGB(90, 100, 140),
     },
 }
 
@@ -81,13 +81,13 @@ local Cheats = {
 
 local RivalsAimbot = {
     Enabled = false,
-    FOV = 120,
-    Smoothness = 0.18,
+    FOV = 150,
+    Smoothness = 0.12,
     AimPart = "Head",
-    TeamCheck = true,
+    TeamCheck = false,
     WallCheck = true,
-    Prediction = 0.12,
-    MaxDistance = 800,
+    Prediction = 0.14,
+    MaxDistance = 1000,
     ShowFOV = true,
     Activation = "HoldRMB",
     Sticky = true,
@@ -105,7 +105,6 @@ local Tabs = {}
 local TabButtons = {}
 local AimbotTarget = nil
 local FOVCircle = nil
-
 local ThemedElements = {}
 
 local function RegisterTheme(inst, prop, key)
@@ -144,10 +143,15 @@ local function getTeamColor(plr)
     return Color3.fromRGB(220, 80, 80)
 end
 
-local function isSameTeam(plr)
-    if not RivalsAimbot.TeamCheck then return false end
-    if not player.Team or not plr.Team then return false end
-    return player.Team == plr.Team
+local function isEnemy(plr)
+    if plr == player then return false end
+    if not RivalsAimbot.TeamCheck then return true end
+    local myTeam = player.Team
+    local theirTeam = plr.Team
+    if myTeam == nil or theirTeam == nil then
+        return true
+    end
+    return myTeam ~= theirTeam
 end
 
 local function ClearChildren(parent)
@@ -160,10 +164,6 @@ end
 
 local function BuildSunIcon(container, color)
     ClearChildren(container)
-
-    local size = container.AbsoluteSize.X
-    if size < 4 then size = 22 end
-
     local core = Instance.new("Frame")
     core.Name = "Core"
     core.Size = UDim2.new(0, 10, 0, 10)
@@ -174,14 +174,12 @@ local function BuildSunIcon(container, color)
     Instance.new("UICorner", core).CornerRadius = UDim.new(1, 0)
     RegisterTheme(core, "BackgroundColor3", "IconColor")
 
-    local rayLen = 4
-    local rayThick = 2
     local dist = 8
     for i = 0, 7 do
         local angle = math.rad(i * 45)
         local ray = Instance.new("Frame")
         ray.Name = "Ray" .. i
-        ray.Size = UDim2.new(0, rayThick, 0, rayLen)
+        ray.Size = UDim2.new(0, 2, 0, 4)
         ray.AnchorPoint = Vector2.new(0.5, 0.5)
         ray.Position = UDim2.new(0.5, math.cos(angle) * dist, 0.5, math.sin(angle) * dist)
         ray.BackgroundColor3 = color
@@ -195,7 +193,6 @@ end
 
 local function BuildMoonIcon(container, color)
     ClearChildren(container)
-
     local moon = Instance.new("Frame")
     moon.Name = "Moon"
     moon.Size = UDim2.new(0, 14, 0, 14)
@@ -347,32 +344,29 @@ ContentHolder.Parent = MainFrame
 local function ApplyTheme(name)
     CurrentThemeName = name
     Theme = Themes[name]
-
     for _, entry in ipairs(ThemedElements) do
         if entry.inst and entry.inst.Parent then
-            local val = Theme[entry.key]
+            local val
+            if type(entry.key) == "function" then
+                val = entry.key()
+            else
+                val = Theme[entry.key]
+            end
             if val then
-                pcall(function()
-                    entry.inst[entry.prop] = val
-                end)
+                pcall(function() entry.inst[entry.prop] = val end)
             end
         end
     end
-
     if name == "Dark" then
         BuildSunIcon(IconContainer, Theme.IconColor)
     else
         BuildMoonIcon(IconContainer, Theme.IconColor)
     end
-
-    if FOVCircle then
-        FOVCircle.Color = Theme.FOV
-    end
+    if FOVCircle then FOVCircle.Color = Theme.FOV end
 end
 
 ThemeBtn.MouseButton1Click:Connect(function()
-    local nextTheme = (CurrentThemeName == "Dark") and "Light" or "Dark"
-    ApplyTheme(nextTheme)
+    ApplyTheme((CurrentThemeName == "Dark") and "Light" or "Dark")
 end)
 
 local function CreateTab(name, order)
@@ -500,9 +494,7 @@ local function CreateToggle(parent, text, default, callback)
     local state = default
     local function update()
         local tInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-        TweenService:Create(switch, tInfo, {
-            BackgroundColor3 = state and Theme.Accent or Theme.Track
-        }):Play()
+        TweenService:Create(switch, tInfo, {BackgroundColor3 = state and Theme.Accent or Theme.Track}):Play()
         TweenService:Create(knob, tInfo, {
             Position = state and UDim2.new(1, -18, 0.5, -8) or UDim2.new(0, 2, 0.5, -8)
         }):Play()
@@ -606,11 +598,8 @@ local function CreateSlider(parent, text, min, max, default, step, callback)
     local dragging = false
 
     local function formatValue(v)
-        if step < 1 then
-            return string.format("%.2f", v)
-        else
-            return tostring(v)
-        end
+        if step < 1 then return string.format("%.2f", v) end
+        return tostring(v)
     end
 
     local function setValue(v)
@@ -710,7 +699,6 @@ local function CreateDropdown(parent, text, options, default, callback)
 
     return frame
 end
-
 
 local UniversalPage = CreateTab("Universal", 1)
 local RivalsPage = CreateTab("Rivals", 2)
@@ -889,17 +877,13 @@ local function StopFly()
         flyConnection = nil
     end
     local hum = getHum()
-    if hum then
-        hum.PlatformStand = false
-    end
+    if hum then hum.PlatformStand = false end
 end
 
 local function StartFly()
     StopFly()
     local hum = getHum()
-    if hum then
-        hum.PlatformStand = true
-    end
+    if hum then hum.PlatformStand = true end
 
     flyConnection = RunService.RenderStepped:Connect(function()
         if not Cheats.Fly.Enabled then
@@ -951,9 +935,7 @@ end
 CreateToggle(UniversalPage, "ESP", false, function(v)
     Cheats.ESP.Enabled = v
     if not v then
-        for _, obj in pairs(ESPObjects) do
-            pcall(function() obj:Remove() end)
-        end
+        for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
         ESPObjects = {}
     end
 end)
@@ -971,9 +953,7 @@ end)
 CreateToggle(UniversalPage, "Speed Hack", false, function(v)
     Cheats.Speed.Enabled = v
     local hum = getHum()
-    if hum then
-        hum.WalkSpeed = v and Cheats.Speed.Value or OriginalWalkSpeed
-    end
+    if hum then hum.WalkSpeed = v and Cheats.Speed.Value or OriginalWalkSpeed end
 end)
 
 CreateToggle(UniversalPage, "Noclip", false, function(v)
@@ -1004,10 +984,9 @@ end)
 
 CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
     RivalsAimbot.ShowFOV = v
-    if FOVCircle then FOVCircle.Visible = v and RivalsAimbot.Enabled end
 end)
 
-CreateToggle(RivalsPage, "Team Check", true, function(v)
+CreateToggle(RivalsPage, "Team Check", false, function(v)
     RivalsAimbot.TeamCheck = v
 end)
 
@@ -1027,20 +1006,20 @@ CreateDropdown(RivalsPage, "Activation", {"Always", "HoldRMB", "HoldLMB"}, "Hold
     RivalsAimbot.Activation = v
 end)
 
-CreateSlider(RivalsPage, "FOV", 30, 400, 120, 5, function(v)
+CreateSlider(RivalsPage, "FOV", 30, 400, 150, 5, function(v)
     RivalsAimbot.FOV = v
     if FOVCircle then FOVCircle.Radius = v end
 end)
 
-CreateSlider(RivalsPage, "Smoothness", 0.01, 1.0, 0.18, 0.01, function(v)
+CreateSlider(RivalsPage, "Smoothness", 0.01, 1.0, 0.12, 0.01, function(v)
     RivalsAimbot.Smoothness = v
 end)
 
-CreateSlider(RivalsPage, "Prediction", 0, 0.5, 0.12, 0.01, function(v)
+CreateSlider(RivalsPage, "Prediction", 0, 0.5, 0.14, 0.01, function(v)
     RivalsAimbot.Prediction = v
 end)
 
-CreateSlider(RivalsPage, "Max Distance", 50, 2000, 800, 25, function(v)
+CreateSlider(RivalsPage, "Max Distance", 50, 2000, 1000, 25, function(v)
     RivalsAimbot.MaxDistance = v
 end)
 
@@ -1048,7 +1027,7 @@ local infoLabel = Instance.new("TextLabel")
 infoLabel.Size = UDim2.new(1, 0, 0, 54)
 infoLabel.BackgroundColor3 = Theme.InfoBox
 infoLabel.BorderSizePixel = 0
-infoLabel.Text = "  Hold RMB (or chosen mode) to lock.\n  Lower Smoothness = faster snap.\n  Prediction helps with moving targets."
+infoLabel.Text = "  Hold RMB to lock. Team Check OFF for FFA.\n  Lower Smoothness = faster snap.\n  Camera locked after game camera update."
 infoLabel.TextColor3 = Theme.TextAccent
 infoLabel.TextSize = 11
 infoLabel.Font = Enum.Font.Gotham
@@ -1073,7 +1052,7 @@ end
 local function isVisible(targetPart)
     if not RivalsAimbot.WallCheck then return true end
     local origin = Camera.CFrame.Position
-    local direction = (targetPart.Position - origin)
+    local direction = targetPart.Position - origin
     local rayParams = RaycastParams.new()
     rayParams.FilterType = Enum.RaycastFilterType.Exclude
     rayParams.FilterDescendantsInstances = {player.Character}
@@ -1085,42 +1064,35 @@ end
 
 local function getAimPosition(char)
     local part = char:FindFirstChild(RivalsAimbot.AimPart)
-    if not part then
-        part = char:FindFirstChild("Head") or char:FindFirstChild("HumanoidRootPart")
-    end
+        or char:FindFirstChild("Head")
+        or char:FindFirstChild("HumanoidRootPart")
     if not part then return nil end
     local pos = part.Position
     if RivalsAimbot.Prediction > 0 then
         local root = char:FindFirstChild("HumanoidRootPart")
         if root then
-            pos = pos + (root.AssemblyLinearVelocity * RivalsAimbot.Prediction)
+            pos = pos + root.AssemblyLinearVelocity * RivalsAimbot.Prediction
         end
     end
     return pos, part
 end
 
 local function getClosestTarget()
-    local vp = Camera.ViewportSize
-    local center = Vector2.new(vp.X / 2, vp.Y / 2)
-    local closest = nil
-    local closestDist = RivalsAimbot.FOV
-    local bestAimPos = nil
+    local center = Camera.ViewportSize / 2
+    local closest, bestAimPos, closestDist = nil, nil, RivalsAimbot.FOV
     local myRoot = getRoot()
     if not myRoot then return nil end
 
     if RivalsAimbot.Sticky and AimbotTarget and AimbotTarget.Character then
         local hum = AimbotTarget.Character:FindFirstChildOfClass("Humanoid")
-        if hum and hum.Health > 0 and not isSameTeam(AimbotTarget) then
+        if hum and hum.Health > 0 and isEnemy(AimbotTarget) then
             local aimPos, part = getAimPosition(AimbotTarget.Character)
             if aimPos and part and isVisible(part) then
                 local screenPos, onScreen = worldToScreen(aimPos)
                 if onScreen then
-                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
-                    if dist <= RivalsAimbot.FOV then
-                        local worldDist = (myRoot.Position - aimPos).Magnitude
-                        if worldDist <= RivalsAimbot.MaxDistance then
-                            return AimbotTarget, aimPos
-                        end
+                    local dist = (screenPos - center).Magnitude
+                    if dist <= RivalsAimbot.FOV and (myRoot.Position - aimPos).Magnitude <= RivalsAimbot.MaxDistance then
+                        return AimbotTarget, aimPos
                     end
                 end
             end
@@ -1129,7 +1101,7 @@ local function getClosestTarget()
     end
 
     for _, plr in ipairs(Players:GetPlayers()) do
-        if plr ~= player and plr.Character and not isSameTeam(plr) then
+        if isEnemy(plr) and plr.Character then
             local hum = plr.Character:FindFirstChildOfClass("Humanoid")
             if hum and hum.Health > 0 then
                 local aimPos, part = getAimPosition(plr.Character)
@@ -1138,7 +1110,7 @@ local function getClosestTarget()
                     if worldDist <= RivalsAimbot.MaxDistance then
                         local screenPos, onScreen = worldToScreen(aimPos)
                         if onScreen then
-                            local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
+                            local dist = (screenPos - center).Magnitude
                             if dist < closestDist then
                                 closestDist = dist
                                 closest = plr
@@ -1170,10 +1142,13 @@ local function isActivationHeld()
     return false
 end
 
-RunService.RenderStepped:Connect(function(dt)
+pcall(function()
+    RunService:UnbindFromRenderStep("GKAimbot")
+end)
+
+RunService:BindToRenderStep("GKAimbot", Enum.RenderPriority.Camera.Value + 1, function()
     if FOVCircle then
-        local vp = Camera.ViewportSize
-        FOVCircle.Position = Vector2.new(vp.X / 2, vp.Y / 2)
+        FOVCircle.Position = Camera.ViewportSize / 2
         FOVCircle.Radius = RivalsAimbot.FOV
         FOVCircle.Visible = RivalsAimbot.Enabled and RivalsAimbot.ShowFOV
     end
@@ -1188,16 +1163,16 @@ RunService.RenderStepped:Connect(function(dt)
     if not target or not aimPos then return end
 
     local camPos = Camera.CFrame.Position
-    local dir = (aimPos - camPos)
-    if dir.Magnitude < 0.01 then return end
-    dir = dir.Unit
+    local dir = aimPos - camPos
+    if dir.Magnitude < 0.05 then return end
 
-    local smooth = math.clamp(RivalsAimbot.Smoothness, 0, 0.98)
-    local look = Camera.CFrame.LookVector
-    local blended = look:Lerp(dir, 1 - smooth)
+    local smooth = math.clamp(RivalsAimbot.Smoothness, 0, 0.95)
+    local currentLook = Camera.CFrame.LookVector
+    local targetLook = dir.Unit
+    local blended = currentLook:Lerp(targetLook, 1 - smooth)
 
     if blended.Magnitude > 0.001 then
-        Camera.CFrame = CFrame.new(camPos, camPos + blended)
+        Camera.CFrame = CFrame.lookAt(camPos, camPos + blended)
     end
 end)
 
@@ -1248,9 +1223,7 @@ local function drawPartDot(part, color, size)
 end
 
 RunService.RenderStepped:Connect(function()
-    for _, obj in pairs(ESPObjects) do
-        pcall(function() obj:Remove() end)
-    end
+    for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
     ESPObjects = {}
     if not Cheats.ESP.Enabled or not HasDrawing then return end
 
@@ -1333,6 +1306,7 @@ CloseButton.MouseButton1Click:Connect(function()
     if jumpConn then jumpConn:Disconnect() end
     for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
     if FOVCircle then pcall(function() FOVCircle:Remove() end) end
+    pcall(function() RunService:UnbindFromRenderStep("GKAimbot") end)
     ScreenGui:Destroy()
 end)
 
@@ -1378,31 +1352,6 @@ RunService.Heartbeat:Connect(function()
         hum.WalkSpeed = Cheats.Speed.Value
     end
 end)
-
-local _oldApply = ApplyTheme
-ApplyTheme = function(name)
-    CurrentThemeName = name
-    Theme = Themes[name]
-    for _, entry in ipairs(ThemedElements) do
-        if entry.inst and entry.inst.Parent then
-            local val
-            if type(entry.key) == "function" then
-                val = entry.key()
-            else
-                val = Theme[entry.key]
-            end
-            if val then
-                pcall(function() entry.inst[entry.prop] = val end)
-            end
-        end
-    end
-    if name == "Dark" then
-        BuildSunIcon(IconContainer, Theme.IconColor)
-    else
-        BuildMoonIcon(IconContainer, Theme.IconColor)
-    end
-    if FOVCircle then FOVCircle.Color = Theme.FOV end
-end
 
 UpdatePlayerList()
 print("GK Hub Loaded")
