@@ -360,7 +360,7 @@ end)
 local function CreateTab(name, order)
     local btn = Instance.new("TextButton")
     btn.Name = name
-    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.Size = UDim2.new(0.5, 0, 1, 0)
     btn.BackgroundColor3 = Theme.TabBar
     btn.BorderSizePixel = 0
     btn.Text = name
