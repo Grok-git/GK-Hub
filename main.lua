@@ -85,7 +85,6 @@ local Aimbot = {
     Smoothness = 0.04,
     Prediction = 0.22,
     TargetPart = "Head",
-    TeamCheck = true,
     VisibleCheck = false,
     StickyTarget = true,
     MaxDistance = 1200,
@@ -1078,57 +1077,8 @@ local function getScreenCenter()
     return Vector2.new(vs.X / 2, vs.Y / 2)
 end
 
-local function getPlayerTeamValue(plr)
-    if not plr then return nil end
-    if plr.Team then return tostring(plr.Team.Name) end
-    local attr = plr:GetAttribute("Team") or plr:GetAttribute("team") or plr:GetAttribute("Side") or plr:GetAttribute("Faction") or plr:GetAttribute("TeamId")
-    if attr ~= nil then return tostring(attr) end
-    local char = plr.Character
-    if char then
-        local ca = char:GetAttribute("Team") or char:GetAttribute("team") or char:GetAttribute("Side") or char:GetAttribute("TeamId")
-        if ca ~= nil then return tostring(ca) end
-        for _, name in ipairs({"Team", "team", "Side", "Faction", "TeamValue", "TeamId"}) do
-            local v = char:FindFirstChild(name)
-            if v and v:IsA("ValueBase") then return tostring(v.Value) end
-        end
-    end
-    for _, name in ipairs({"Team", "team", "Side", "Faction", "TeamValue", "TeamId"}) do
-        local v = plr:FindFirstChild(name)
-        if v and v:IsA("ValueBase") then return tostring(v.Value) end
-    end
-    local ok, result = pcall(function()
-        local rs = game:GetService("ReplicatedStorage")
-        for _, fname in ipairs({"Teams", "PlayerTeams", "MatchData", "GameData", "Data", "RoundData"}) do
-            local f = rs:FindFirstChild(fname)
-            if f then
-                local entry = f:FindFirstChild(plr.Name) or f:FindFirstChild(tostring(plr.UserId))
-                if entry then
-                    if entry:IsA("ValueBase") then return tostring(entry.Value) end
-                    local tv = entry:FindFirstChild("Team") or entry:FindFirstChild("Side") or entry:FindFirstChild("TeamId")
-                    if tv and tv:IsA("ValueBase") then return tostring(tv.Value) end
-                    local a = entry:GetAttribute("Team") or entry:GetAttribute("Side")
-                    if a ~= nil then return tostring(a) end
-                end
-            end
-        end
-        return nil
-    end)
-    if ok then return result end
-    return nil
-end
-
 local function isTeammate(plr)
-    if not Aimbot.TeamCheck then return false end
-    if plr == player then return true end
-    local myTeam = getPlayerTeamValue(player)
-    local theirTeam = getPlayerTeamValue(plr)
-    if myTeam ~= nil and theirTeam ~= nil then
-        return myTeam == theirTeam
-    end
-    if player.Team and plr.Team then
-        return player.Team == plr.Team
-    end
-    return false
+    return plr == player
 end
 
 local function isVisible(part, character)
@@ -1427,9 +1377,6 @@ CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
     Aimbot.ShowFOV = v
 end)
 
-CreateToggle(RivalsPage, "Team Check", true, function(v)
-    Aimbot.TeamCheck = v
-end)
 
 CreateToggle(RivalsPage, "Visible Check", false, function(v)
     Aimbot.VisibleCheck = v
