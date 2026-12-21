@@ -79,17 +79,15 @@ local Cheats = {
 
 local Aimbot = {
     Enabled = false,
-    AlwaysOn = false,
-    FOV = 150,
+    FOV = 220,
     ShowFOV = true,
-    Smoothness = 0.2,
-    Prediction = 0.15,
+    Smoothness = 0.04,
+    Prediction = 0.18,
     TargetPart = "Head",
     TeamCheck = true,
     VisibleCheck = false,
     StickyTarget = true,
-    MaxDistance = 1000,
-    AimKeyDown = false,
+    MaxDistance = 1200,
     FOVCircle = nil,
     CurrentTarget = nil,
 }
@@ -1274,7 +1272,6 @@ local function aimbotStep()
     end
 
     if not Aimbot.Enabled then return end
-    if not Aimbot.AimKeyDown and not Aimbot.AlwaysOn then return end
 
     local target, part = getClosestEnemy()
     if not target or not part then return end
@@ -1284,42 +1281,37 @@ local function aimbotStep()
 
     local currentCF = Camera.CFrame
     local targetCF = CFrame.lookAt(currentCF.Position, aimPos)
-    local smooth = math.clamp(Aimbot.Smoothness, 0.01, 0.99)
-    Camera.CFrame = currentCF:Lerp(targetCF, 1 - smooth)
+    local smooth = math.clamp(Aimbot.Smoothness, 0.01, 0.5)
+    local alpha = 1 - smooth
+    if alpha < 0.7 then alpha = 0.7 end
+    Camera.CFrame = currentCF:Lerp(targetCF, alpha)
 end
 
 pcall(function()
     RunService:UnbindFromRenderStep("GKHubAimbot")
 end)
-RunService:BindToRenderStep("GKHubAimbot", Enum.RenderPriority.Camera.Value + 1, aimbotStep)
+RunService:BindToRenderStep("GKHubAimbot", Enum.RenderPriority.Last.Value, aimbotStep)
 
-UserInputService.InputBegan:Connect(function(input, gp)
-    if gp then return end
-    if input.UserInputType == Enum.UserInputType.MouseButton2 then
-        Aimbot.AimKeyDown = true
-    end
+local ContextActionService = game:GetService("ContextActionService")
+pcall(function()
+    ContextActionService:UnbindAction("GKHubBlockRMB")
 end)
-
-UserInputService.InputEnded:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton2 then
-        Aimbot.AimKeyDown = false
-        if not Aimbot.StickyTarget then
-            Aimbot.CurrentTarget = nil
-        end
-    end
-end)
+ContextActionService:BindActionAtPriority(
+    "GKHubBlockRMB",
+    function()
+        return Enum.ContextActionResult.Sink
+    end,
+    false,
+    3000,
+    Enum.UserInputType.MouseButton2
+)
 
 CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     Aimbot.Enabled = v
     if not v then
         Aimbot.CurrentTarget = nil
-        Aimbot.AimKeyDown = false
         if Aimbot.FOVCircle then Aimbot.FOVCircle.Visible = false end
     end
-end)
-
-CreateToggle(RivalsPage, "Always On", false, function(v)
-    Aimbot.AlwaysOn = v
 end)
 
 CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
@@ -1338,11 +1330,11 @@ CreateToggle(RivalsPage, "Sticky Target", true, function(v)
     Aimbot.StickyTarget = v
 end)
 
-CreateSlider(RivalsPage, "FOV", 30, 500, 150, 5, function(v)
+CreateSlider(RivalsPage, "FOV", 30, 600, 220, 5, function(v)
     Aimbot.FOV = v
 end)
 
-CreateSlider(RivalsPage, "Smoothness", 0.05, 0.95, 0.15, 0.05, function(v)
+CreateSlider(RivalsPage, "Smoothness", 0.01, 0.5, 0.04, 0.01, function(v)
     Aimbot.Smoothness = v
 end)
 
@@ -1350,7 +1342,7 @@ CreateSlider(RivalsPage, "Prediction", 0, 0.5, 0.15, 0.01, function(v)
     Aimbot.Prediction = v
 end)
 
-CreateSlider(RivalsPage, "Max Distance", 50, 2000, 1000, 50, function(v)
+CreateSlider(RivalsPage, "Max Distance", 50, 2000, 1200, 50, function(v)
     Aimbot.MaxDistance = v
 end)
 
