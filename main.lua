@@ -1154,13 +1154,26 @@ end
 
 local function getTargetPart(char)
     if not char then return nil end
-    local partName = Aimbot.TargetPart
-    if partName == "Closest" then
+    local mode = Aimbot.TargetPart
+
+    local function findPart(names)
+        for _, name in ipairs(names) do
+            local p = char:FindFirstChild(name)
+            if p and p:IsA("BasePart") then return p end
+        end
+        return nil
+    end
+
+    if mode == "Head" then
+        return findPart({"Head"}) or findPart({"HumanoidRootPart"})
+    elseif mode == "Torso" then
+        return findPart({"UpperTorso", "Torso", "LowerTorso", "HumanoidRootPart"})
+    elseif mode == "Closest" then
         local center = getScreenCenter()
         local best, bestDist = nil, math.huge
-        for _, name in ipairs({"Head", "UpperTorso", "HumanoidRootPart", "Torso", "LowerTorso"}) do
+        for _, name in ipairs({"Head", "UpperTorso", "Torso", "LowerTorso", "HumanoidRootPart"}) do
             local p = char:FindFirstChild(name)
-            if p then
+            if p and p:IsA("BasePart") then
                 local sp, on = Camera:WorldToViewportPoint(p.Position)
                 if on and sp.Z > 0 then
                     local d = (Vector2.new(sp.X, sp.Y) - center).Magnitude
@@ -1171,12 +1184,10 @@ local function getTargetPart(char)
                 end
             end
         end
-        return best
+        return best or findPart({"Head", "UpperTorso", "HumanoidRootPart"})
     end
-    return char:FindFirstChild(partName)
-        or char:FindFirstChild("Head")
-        or char:FindFirstChild("UpperTorso")
-        or char:FindFirstChild("HumanoidRootPart")
+
+    return findPart({mode, "Head", "UpperTorso", "HumanoidRootPart"})
 end
 
 local function getClosestEnemy()
@@ -1312,18 +1323,25 @@ end)
 RunService:BindToRenderStep("GKHubAimbot", Enum.RenderPriority.Last.Value, aimbotStep)
 
 local ContextActionService = game:GetService("ContextActionService")
-pcall(function()
-    ContextActionService:UnbindAction("GKHubBlockRMB")
-end)
-ContextActionService:BindActionAtPriority(
-    "GKHubBlockRMB",
-    function()
-        return Enum.ContextActionResult.Sink
-    end,
-    false,
-    3000,
-    Enum.UserInputType.MouseButton2
-)
+
+local function setRMBBlocked(blocked)
+    pcall(function()
+        ContextActionService:UnbindAction("GKHubBlockRMB")
+    end)
+    if blocked then
+        ContextActionService:BindActionAtPriority(
+            "GKHubBlockRMB",
+            function()
+                return Enum.ContextActionResult.Sink
+            end,
+            false,
+            3000,
+            Enum.UserInputType.MouseButton2
+        )
+    end
+end
+
+setRMBBlocked(false)
 
 local Mouse = player:GetMouse()
 
@@ -1392,6 +1410,7 @@ end)
 
 CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     Aimbot.Enabled = v
+    setRMBBlocked(v)
     if not v then
         Aimbot.CurrentTarget = nil
         Aimbot.SilentPart = nil
@@ -1438,9 +1457,54 @@ end)
 
 CreateSection(RivalsPage, "  TARGET PART")
 
-CreateActionButton(RivalsPage, "Head", function() Aimbot.TargetPart = "Head" end)
-CreateActionButton(RivalsPage, "Torso", function() Aimbot.TargetPart = "UpperTorso" end)
-CreateActionButton(RivalsPage, "Closest", function() Aimbot.TargetPart = "Closest" end)
+local targetStatusLabel = Instance.new("TextLabel")
+targetStatusLabel.Size = UDim2.new(1, -16, 0, 22)
+targetStatusLabel.BackgroundTransparency = 1
+targetStatusLabel.Text = "Target = Head"
+targetStatusLabel.TextColor3 = Theme.TextAccent
+targetStatusLabel.TextSize = 13
+targetStatusLabel.Font = Enum.Font.GothamBold
+targetStatusLabel.TextXAlignment = Enum.TextXAlignment.Left
+targetStatusLabel.Parent = RivalsPage
+RegisterTheme(targetStatusLabel, "TextColor3", "TextAccent")
+
+local targetPartButtons = {}
+
+local function setTargetPartMode(mode)
+    Aimbot.TargetPart = mode
+    targetStatusLabel.Text = "Target = " .. mode
+    for name, btn in pairs(targetPartButtons) do
+        local active = (name == mode)
+        btn.BackgroundColor3 = active and Theme.Accent or Theme.Card
+        btn.TextColor3 = active and Color3.fromRGB(255, 255, 255) or Theme.TextPrimary
+    end
+end
+
+local function makeTargetBtn(label, mode)
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, -16, 0, 32)
+    btn.BackgroundColor3 = Theme.Card
+    btn.BorderSizePixel = 0
+    btn.Text = label
+    btn.TextColor3 = Theme.TextPrimary
+    btn.TextSize = 13
+    btn.Font = Enum.Font.GothamMedium
+    btn.AutoButtonColor = false
+    btn.Parent = RivalsPage
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+    RegisterTheme(btn, "BackgroundColor3", "Card")
+    RegisterTheme(btn, "TextColor3", "TextPrimary")
+    btn.MouseButton1Click:Connect(function()
+        setTargetPartMode(mode)
+    end)
+    targetPartButtons[mode] = btn
+    return btn
+end
+
+makeTargetBtn("Head", "Head")
+makeTargetBtn("Torso", "Torso")
+makeTargetBtn("Closest", "Closest")
+setTargetPartMode("Head")
 
 local R15_Bones = {
     {"Head", "UpperTorso"}, {"UpperTorso", "LowerTorso"},
