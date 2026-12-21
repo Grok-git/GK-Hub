@@ -86,7 +86,7 @@ local Aimbot = {
     Prediction = 0.15,
     TargetPart = "Head",
     TeamCheck = true,
-    VisibleCheck = true,
+    VisibleCheck = false,
     StickyTarget = true,
     MaxDistance = 1000,
     AimKeyDown = false,
@@ -1258,7 +1258,10 @@ pcall(function()
     Aimbot.FOVCircle = c
 end)
 
-RunService.RenderStepped:Connect(function()
+local function aimbotStep()
+    Camera = workspace.CurrentCamera
+    if not Camera then return end
+
     local center = getScreenCenter()
 
     if Aimbot.FOVCircle then
@@ -1279,12 +1282,16 @@ RunService.RenderStepped:Connect(function()
     local aimPos = predictPosition(part, target)
     if not aimPos then return end
 
-    local cam = Camera
-    local currentCF = cam.CFrame
+    local currentCF = Camera.CFrame
     local targetCF = CFrame.lookAt(currentCF.Position, aimPos)
     local smooth = math.clamp(Aimbot.Smoothness, 0.01, 0.99)
-    cam.CFrame = currentCF:Lerp(targetCF, 1 - smooth)
+    Camera.CFrame = currentCF:Lerp(targetCF, 1 - smooth)
+end
+
+pcall(function()
+    RunService:UnbindFromRenderStep("GKHubAimbot")
 end)
+RunService:BindToRenderStep("GKHubAimbot", Enum.RenderPriority.Camera.Value + 1, aimbotStep)
 
 UserInputService.InputBegan:Connect(function(input, gp)
     if gp then return end
@@ -1311,7 +1318,7 @@ CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     end
 end)
 
-CreateToggle(RivalsPage, "Always On (no RMB)", false, function(v)
+CreateToggle(RivalsPage, "Always On", false, function(v)
     Aimbot.AlwaysOn = v
 end)
 
@@ -1323,7 +1330,7 @@ CreateToggle(RivalsPage, "Team Check", true, function(v)
     Aimbot.TeamCheck = v
 end)
 
-CreateToggle(RivalsPage, "Visible Check", true, function(v)
+CreateToggle(RivalsPage, "Visible Check", false, function(v)
     Aimbot.VisibleCheck = v
 end)
 
@@ -1335,7 +1342,7 @@ CreateSlider(RivalsPage, "FOV", 30, 500, 150, 5, function(v)
     Aimbot.FOV = v
 end)
 
-CreateSlider(RivalsPage, "Smoothness", 0.05, 0.95, 0.2, 0.05, function(v)
+CreateSlider(RivalsPage, "Smoothness", 0.05, 0.95, 0.15, 0.05, function(v)
     Aimbot.Smoothness = v
 end)
 
@@ -1349,9 +1356,9 @@ end)
 
 CreateSection(RivalsPage, "  TARGET PART")
 
-CreateActionButton(RivalsPage, "Target: Head", function() Aimbot.TargetPart = "Head" end)
-CreateActionButton(RivalsPage, "Target: Torso", function() Aimbot.TargetPart = "UpperTorso" end)
-CreateActionButton(RivalsPage, "Target: Closest Part", function() Aimbot.TargetPart = "Closest" end)
+CreateActionButton(RivalsPage, "Head", function() Aimbot.TargetPart = "Head" end)
+CreateActionButton(RivalsPage, "Torso", function() Aimbot.TargetPart = "UpperTorso" end)
+CreateActionButton(RivalsPage, "Closest", function() Aimbot.TargetPart = "Closest" end)
 
 local R15_Bones = {
     {"Head", "UpperTorso"}, {"UpperTorso", "LowerTorso"},
@@ -1486,6 +1493,7 @@ CloseButton.MouseButton1Click:Connect(function()
     if fullbrightConn then fullbrightConn:Disconnect() end
     restoreLighting()
     Aimbot.Enabled = false
+    pcall(function() RunService:UnbindFromRenderStep("GKHubAimbot") end)
     if Aimbot.FOVCircle then pcall(function() Aimbot.FOVCircle:Remove() end) end
     for _, obj in pairs(ESPObjects) do pcall(function() obj:Remove() end) end
     ScreenGui:Destroy()
