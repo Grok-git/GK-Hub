@@ -79,10 +79,11 @@ local Cheats = {
 
 local Aimbot = {
     Enabled = false,
+    SilentAim = true,
     FOV = 220,
     ShowFOV = true,
     Smoothness = 0.04,
-    Prediction = 0.18,
+    Prediction = 0.22,
     TargetPart = "Head",
     TeamCheck = true,
     VisibleCheck = false,
@@ -90,6 +91,8 @@ local Aimbot = {
     MaxDistance = 1200,
     FOVCircle = nil,
     CurrentTarget = nil,
+    SilentPart = nil,
+    SilentPos = nil,
 }
 
 local noclipConnection = nil
@@ -1271,13 +1274,29 @@ local function aimbotStep()
         end
     end
 
-    if not Aimbot.Enabled then return end
+    if not Aimbot.Enabled then
+        Aimbot.SilentPart = nil
+        Aimbot.SilentPos = nil
+        return
+    end
 
     local target, part = getClosestEnemy()
-    if not target or not part then return end
+    if not target or not part then
+        Aimbot.SilentPart = nil
+        Aimbot.SilentPos = nil
+        return
+    end
 
     local aimPos = predictPosition(part, target)
-    if not aimPos then return end
+    if not aimPos then
+        Aimbot.SilentPart = nil
+        Aimbot.SilentPos = nil
+        return
+    end
+
+    Aimbot.SilentPart = part
+    Aimbot.SilentPos = aimPos
+    Aimbot.CurrentTarget = target
 
     local currentCF = Camera.CFrame
     local targetCF = CFrame.lookAt(currentCF.Position, aimPos)
@@ -1306,12 +1325,83 @@ ContextActionService:BindActionAtPriority(
     Enum.UserInputType.MouseButton2
 )
 
+local Mouse = player:GetMouse()
+
+pcall(function()
+    local hookmeta = hookmetamethod or hook_metamethod
+    local nc = newcclosure or function(f) return f end
+    if not hookmeta then return end
+
+    local oldIndex
+    oldIndex = hookmeta(game, "__index", nc(function(self, key)
+        if Aimbot.Enabled and Aimbot.SilentAim and Aimbot.SilentPos then
+            if typeof(self) == "Instance" and self == Mouse then
+                if key == "Hit" then
+                    return CFrame.new(Aimbot.SilentPos)
+                elseif key == "Target" then
+                    return Aimbot.SilentPart
+                elseif key == "UnitRay" then
+                    local origin = Camera and Camera.CFrame.Position or Aimbot.SilentPos
+                    local dir = (Aimbot.SilentPos - origin)
+                    if dir.Magnitude > 0 then
+                        return Ray.new(origin, dir.Unit * 1000)
+                    end
+                end
+            end
+        end
+        return oldIndex(self, key)
+    end))
+
+    local oldNamecall
+    oldNamecall = hookmeta(game, "__namecall", nc(function(self, ...)
+        local method = getnamecallmethod()
+        local args = {...}
+        if Aimbot.Enabled and Aimbot.SilentAim and Aimbot.SilentPos then
+            if method == "Raycast" and self == workspace then
+                local origin = args[1]
+                if typeof(origin) == "Vector3" then
+                    local dir = (Aimbot.SilentPos - origin)
+                    if dir.Magnitude > 0.1 then
+                        args[2] = dir.Unit * math.max(dir.Magnitude, 500)
+                        return oldNamecall(self, table.unpack(args))
+                    end
+                end
+            elseif method == "FindPartOnRay" or method == "FindPartOnRayWithIgnoreList" or method == "FindPartOnRayWithWhitelist" then
+                local ray = args[1]
+                if typeof(ray) == "Ray" and Camera then
+                    local origin = Camera.CFrame.Position
+                    local dir = (Aimbot.SilentPos - origin)
+                    if dir.Magnitude > 0.1 then
+                        args[1] = Ray.new(origin, dir.Unit * 1000)
+                        return oldNamecall(self, table.unpack(args))
+                    end
+                end
+            elseif method == "ScreenPointToRay" or method == "ViewportPointToRay" then
+                if self == Camera and Aimbot.SilentPos then
+                    local origin = Camera.CFrame.Position
+                    local dir = (Aimbot.SilentPos - origin)
+                    if dir.Magnitude > 0.1 then
+                        return Ray.new(origin, dir.Unit)
+                    end
+                end
+            end
+        end
+        return oldNamecall(self, ...)
+    end))
+end)
+
 CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     Aimbot.Enabled = v
     if not v then
         Aimbot.CurrentTarget = nil
+        Aimbot.SilentPart = nil
+        Aimbot.SilentPos = nil
         if Aimbot.FOVCircle then Aimbot.FOVCircle.Visible = false end
     end
+end)
+
+CreateToggle(RivalsPage, "Silent Aim", true, function(v)
+    Aimbot.SilentAim = v
 end)
 
 CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
