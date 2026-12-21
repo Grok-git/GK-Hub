@@ -79,21 +79,17 @@ local Cheats = {
 
 local Aimbot = {
     Enabled = false,
-    SilentAim = false,
-    FOV = 120,
+    AlwaysOn = false,
+    FOV = 150,
     ShowFOV = true,
-    Smoothness = 0.25,
-    Prediction = 0.12,
+    Smoothness = 0.2,
+    Prediction = 0.15,
     TargetPart = "Head",
     TeamCheck = true,
     VisibleCheck = true,
     StickyTarget = true,
-    MaxDistance = 800,
-    AimKey = Enum.UserInputType.MouseButton2,
+    MaxDistance = 1000,
     AimKeyDown = false,
-    Triggerbot = false,
-    TriggerDelay = 0.05,
-    HitChance = 100,
     FOVCircle = nil,
     CurrentTarget = nil,
 }
@@ -306,21 +302,19 @@ MainTopFix.Size = UDim2.new(1, 0, 0, 12)
 MainTopFix.Position = UDim2.new(0, 0, 0, 0)
 MainTopFix.BackgroundColor3 = Theme.Main
 MainTopFix.BorderSizePixel = 0
+MainTopFix.ZIndex = 0
 MainTopFix.Parent = MainFrame
 RegisterTheme(MainTopFix, "BackgroundColor3", "Main")
 
 local TabBar = Instance.new("Frame")
 TabBar.Name = "TabBar"
 TabBar.Size = UDim2.new(1, 0, 0, TAB_HEIGHT)
+TabBar.Position = UDim2.new(0, 0, 0, 0)
 TabBar.BackgroundColor3 = Theme.TabBar
 TabBar.BorderSizePixel = 0
+TabBar.ZIndex = 5
 TabBar.Parent = MainFrame
 RegisterTheme(TabBar, "BackgroundColor3", "TabBar")
-
-local TabLayout = Instance.new("UIListLayout")
-TabLayout.FillDirection = Enum.FillDirection.Horizontal
-TabLayout.SortOrder = Enum.SortOrder.LayoutOrder
-TabLayout.Parent = TabBar
 
 local ContentHolder = Instance.new("Frame")
 ContentHolder.Name = "ContentHolder"
@@ -328,7 +322,11 @@ ContentHolder.Size = UDim2.new(1, 0, 1, -TAB_HEIGHT)
 ContentHolder.Position = UDim2.new(0, 0, 0, TAB_HEIGHT)
 ContentHolder.BackgroundTransparency = 1
 ContentHolder.ClipsDescendants = true
+ContentHolder.ZIndex = 1
 ContentHolder.Parent = MainFrame
+
+local tabCount = 0
+local tabButtonWidth = FRAME_WIDTH / 2
 
 local function ApplyTheme(name)
     CurrentThemeName = name
@@ -358,9 +356,13 @@ ThemeBtn.MouseButton1Click:Connect(function()
 end)
 
 local function CreateTab(name, order)
+    tabCount = tabCount + 1
+    local index = tabCount - 1
+
     local btn = Instance.new("TextButton")
     btn.Name = name
-    btn.Size = UDim2.new(0.5, 0, 1, 0)
+    btn.Size = UDim2.new(0, tabButtonWidth, 1, 0)
+    btn.Position = UDim2.new(0, index * tabButtonWidth, 0, 0)
     btn.BackgroundColor3 = Theme.TabBar
     btn.BorderSizePixel = 0
     btn.Text = name
@@ -368,18 +370,19 @@ local function CreateTab(name, order)
     btn.TextSize = 13
     btn.Font = Enum.Font.GothamBold
     btn.AutoButtonColor = false
-    btn.LayoutOrder = order
+    btn.ZIndex = 6
     btn.Parent = TabBar
     RegisterTheme(btn, "BackgroundColor3", "TabBar")
     RegisterTheme(btn, "TextColor3", "TextSecondary")
 
     local indicator = Instance.new("Frame")
     indicator.Name = "Indicator"
-    indicator.Size = UDim2.new(0.6, 0, 0, 2)
-    indicator.Position = UDim2.new(0.2, 0, 1, -2)
+    indicator.Size = UDim2.new(0.5, 0, 0, 2)
+    indicator.Position = UDim2.new(0.25, 0, 1, -2)
     indicator.BackgroundColor3 = Theme.Accent
     indicator.BorderSizePixel = 0
     indicator.Visible = false
+    indicator.ZIndex = 7
     indicator.Parent = btn
     Instance.new("UICorner", indicator).CornerRadius = UDim.new(1, 0)
     RegisterTheme(indicator, "BackgroundColor3", "Accent")
@@ -394,6 +397,7 @@ local function CreateTab(name, order)
     page.CanvasSize = UDim2.new(0, 0, 0, 0)
     page.AutomaticCanvasSize = Enum.AutomaticSize.Y
     page.Visible = false
+    page.ZIndex = 2
     page.Parent = ContentHolder
     RegisterTheme(page, "ScrollBarImageColor3", "TextMuted")
 
@@ -1068,42 +1072,47 @@ local RivalsPage = CreateTab("Rivals", 2)
 
 CreateSection(RivalsPage, "  AIMBOT")
 
+local function getScreenCenter()
+    local vs = Camera.ViewportSize
+    return Vector2.new(vs.X / 2, vs.Y / 2)
+end
+
 local function getPlayerTeamValue(plr)
     if not plr then return nil end
-    if plr.Team then return tostring(plr.Team) end
-    if plr.TeamColor then return tostring(plr.TeamColor) end
-    local attr = plr:GetAttribute("Team") or plr:GetAttribute("team") or plr:GetAttribute("Side") or plr:GetAttribute("Faction")
+    if plr.Team then return tostring(plr.Team.Name) end
+    local attr = plr:GetAttribute("Team") or plr:GetAttribute("team") or plr:GetAttribute("Side") or plr:GetAttribute("Faction") or plr:GetAttribute("TeamId")
     if attr ~= nil then return tostring(attr) end
     local char = plr.Character
     if char then
-        local ca = char:GetAttribute("Team") or char:GetAttribute("team") or char:GetAttribute("Side")
+        local ca = char:GetAttribute("Team") or char:GetAttribute("team") or char:GetAttribute("Side") or char:GetAttribute("TeamId")
         if ca ~= nil then return tostring(ca) end
         for _, name in ipairs({"Team", "team", "Side", "Faction", "TeamValue", "TeamId"}) do
             local v = char:FindFirstChild(name)
             if v and v:IsA("ValueBase") then return tostring(v.Value) end
         end
-        if char.Parent and char.Parent.Name ~= "Workspace" then
-            return char.Parent.Name
-        end
     end
-    for _, name in ipairs({"Team", "team", "Side", "Faction", "TeamValue"}) do
+    for _, name in ipairs({"Team", "team", "Side", "Faction", "TeamValue", "TeamId"}) do
         local v = plr:FindFirstChild(name)
         if v and v:IsA("ValueBase") then return tostring(v.Value) end
     end
-    local rs = game:GetService("ReplicatedStorage")
-    local folders = {"Teams", "PlayerTeams", "MatchData", "GameData", "Data"}
-    for _, fname in ipairs(folders) do
-        local f = rs:FindFirstChild(fname)
-        if f then
-            local entry = f:FindFirstChild(plr.Name) or f:FindFirstChild(tostring(plr.UserId))
-            if entry then
-                if entry:IsA("ValueBase") then return tostring(entry.Value) end
-                local tv = entry:FindFirstChild("Team") or entry:FindFirstChild("Side")
-                if tv and tv:IsA("ValueBase") then return tostring(tv.Value) end
-                if entry:GetAttribute("Team") then return tostring(entry:GetAttribute("Team")) end
+    local ok, result = pcall(function()
+        local rs = game:GetService("ReplicatedStorage")
+        for _, fname in ipairs({"Teams", "PlayerTeams", "MatchData", "GameData", "Data", "RoundData"}) do
+            local f = rs:FindFirstChild(fname)
+            if f then
+                local entry = f:FindFirstChild(plr.Name) or f:FindFirstChild(tostring(plr.UserId))
+                if entry then
+                    if entry:IsA("ValueBase") then return tostring(entry.Value) end
+                    local tv = entry:FindFirstChild("Team") or entry:FindFirstChild("Side") or entry:FindFirstChild("TeamId")
+                    if tv and tv:IsA("ValueBase") then return tostring(tv.Value) end
+                    local a = entry:GetAttribute("Team") or entry:GetAttribute("Side")
+                    if a ~= nil then return tostring(a) end
+                end
             end
         end
-    end
+        return nil
+    end)
+    if ok then return result end
     return nil
 end
 
@@ -1112,7 +1121,7 @@ local function isTeammate(plr)
     if plr == player then return true end
     local myTeam = getPlayerTeamValue(player)
     local theirTeam = getPlayerTeamValue(plr)
-    if myTeam and theirTeam then
+    if myTeam ~= nil and theirTeam ~= nil then
         return myTeam == theirTeam
     end
     if player.Team and plr.Team then
@@ -1125,30 +1134,39 @@ local function isVisible(part, character)
     if not Aimbot.VisibleCheck then return true end
     if not part then return false end
     local origin = Camera.CFrame.Position
-    local direction = (part.Position - origin)
+    local targetPos = part.Position
+    local direction = targetPos - origin
+    local distance = direction.Magnitude
+    if distance < 1 then return true end
     local params = RaycastParams.new()
     params.FilterType = Enum.RaycastFilterType.Exclude
-    local filterList = {player.Character}
+    local filterList = {}
+    if player.Character then table.insert(filterList, player.Character) end
     if character then table.insert(filterList, character) end
     params.FilterDescendantsInstances = filterList
     params.IgnoreWater = true
-    local result = workspace:Raycast(origin, direction, params)
-    return result == nil
+    local result = workspace:Raycast(origin, direction.Unit * distance, params)
+    if not result then return true end
+    if character and result.Instance:IsDescendantOf(character) then return true end
+    return false
 end
 
 local function getTargetPart(char)
     if not char then return nil end
     local partName = Aimbot.TargetPart
     if partName == "Closest" then
-        local mousePos = UserInputService:GetMouseLocation()
+        local center = getScreenCenter()
         local best, bestDist = nil, math.huge
-        for _, name in ipairs({"Head", "UpperTorso", "HumanoidRootPart", "Torso"}) do
+        for _, name in ipairs({"Head", "UpperTorso", "HumanoidRootPart", "Torso", "LowerTorso"}) do
             local p = char:FindFirstChild(name)
             if p then
                 local sp, on = Camera:WorldToViewportPoint(p.Position)
-                if on then
-                    local d = (Vector2.new(sp.X, sp.Y) - mousePos).Magnitude
-                    if d < bestDist then bestDist = d; best = p end
+                if on and sp.Z > 0 then
+                    local d = (Vector2.new(sp.X, sp.Y) - center).Magnitude
+                    if d < bestDist then
+                        bestDist = d
+                        best = p
+                    end
                 end
             end
         end
@@ -1156,57 +1174,59 @@ local function getTargetPart(char)
     end
     return char:FindFirstChild(partName)
         or char:FindFirstChild("Head")
+        or char:FindFirstChild("UpperTorso")
         or char:FindFirstChild("HumanoidRootPart")
 end
 
 local function getClosestEnemy()
-    local mousePos = UserInputService:GetMouseLocation()
+    local center = getScreenCenter()
     local closest, closestDist, closestPart = nil, Aimbot.FOV, nil
     local myRoot = getRoot()
 
-    for _, plr in ipairs(Players:GetPlayers()) do
-        local valid = true
-        if plr == player then valid = false end
-        if valid and isTeammate(plr) then valid = false end
-        local char = valid and plr.Character or nil
-        if not char then valid = false end
-        local hum = valid and char:FindFirstChildOfClass("Humanoid") or nil
-        if not hum or hum.Health <= 0 then valid = false end
-        local part = valid and getTargetPart(char) or nil
-        if not part then valid = false end
-        if valid and myRoot and (part.Position - myRoot.Position).Magnitude > Aimbot.MaxDistance then
-            valid = false
-        end
-        if valid and not isVisible(part, char) then valid = false end
-        if valid then
-            local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
-            if onScreen then
-                local dist = (Vector2.new(screenPos.X, screenPos.Y) - mousePos).Magnitude
-                if dist < closestDist then
-                    closestDist = dist
-                    closest = plr
-                    closestPart = part
-                end
-            end
-        end
-    end
-
     if Aimbot.StickyTarget and Aimbot.CurrentTarget then
         local ct = Aimbot.CurrentTarget
-        if ct.Parent and ct.Character then
+        if ct and ct.Parent and ct.Character then
             local hum = ct.Character:FindFirstChildOfClass("Humanoid")
             local part = getTargetPart(ct.Character)
-            if hum and hum.Health > 0 and part and isVisible(part, ct.Character) then
+            if hum and hum.Health > 0 and part and not isTeammate(ct) and isVisible(part, ct.Character) then
                 local sp, on = Camera:WorldToViewportPoint(part.Position)
-                if on then
-                    local d = (Vector2.new(sp.X, sp.Y) - mousePos).Magnitude
-                    if d <= Aimbot.FOV * 1.4 then
+                if on and sp.Z > 0 then
+                    local d = (Vector2.new(sp.X, sp.Y) - center).Magnitude
+                    if d <= Aimbot.FOV * 1.5 then
                         return ct, part
                     end
                 end
             end
         end
         Aimbot.CurrentTarget = nil
+    end
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player and not isTeammate(plr) then
+            local char = plr.Character
+            if char then
+                local hum = char:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 then
+                    local part = getTargetPart(char)
+                    if part then
+                        local worldDist = myRoot and (part.Position - myRoot.Position).Magnitude or 0
+                        if not myRoot or worldDist <= Aimbot.MaxDistance then
+                            if isVisible(part, char) then
+                                local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
+                                if onScreen and screenPos.Z > 0 then
+                                    local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
+                                    if dist < closestDist then
+                                        closestDist = dist
+                                        closest = plr
+                                        closestPart = part
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
     end
 
     if closest then
@@ -1216,11 +1236,9 @@ local function getClosestEnemy()
 end
 
 local function predictPosition(part, plr)
-    if Aimbot.Prediction <= 0 or not part then return part.Position end
-    local vel = Vector3.zero
-    pcall(function()
-        vel = part.AssemblyLinearVelocity
-    end)
+    if not part then return nil end
+    if Aimbot.Prediction <= 0 then return part.Position end
+    local vel = part.AssemblyLinearVelocity
     if vel.Magnitude < 0.5 then
         local root = plr.Character and plr.Character:FindFirstChild("HumanoidRootPart")
         if root then vel = root.AssemblyLinearVelocity end
@@ -1241,37 +1259,42 @@ pcall(function()
 end)
 
 RunService.RenderStepped:Connect(function()
+    local center = getScreenCenter()
+
     if Aimbot.FOVCircle then
         local show = Aimbot.Enabled and Aimbot.ShowFOV
         Aimbot.FOVCircle.Visible = show
         if show then
-            Aimbot.FOVCircle.Position = UserInputService:GetMouseLocation()
+            Aimbot.FOVCircle.Position = center
             Aimbot.FOVCircle.Radius = Aimbot.FOV
         end
     end
 
     if not Aimbot.Enabled then return end
-    if not Aimbot.AimKeyDown then return end
+    if not Aimbot.AimKeyDown and not Aimbot.AlwaysOn then return end
 
     local target, part = getClosestEnemy()
     if not target or not part then return end
 
     local aimPos = predictPosition(part, target)
+    if not aimPos then return end
+
     local cam = Camera
     local currentCF = cam.CFrame
-    local targetCF = CFrame.new(currentCF.Position, aimPos)
-    local smooth = math.clamp(Aimbot.Smoothness, 0.01, 1)
+    local targetCF = CFrame.lookAt(currentCF.Position, aimPos)
+    local smooth = math.clamp(Aimbot.Smoothness, 0.01, 0.99)
     cam.CFrame = currentCF:Lerp(targetCF, 1 - smooth)
 end)
 
 UserInputService.InputBegan:Connect(function(input, gp)
     if gp then return end
-    if input.UserInputType == Aimbot.AimKey or input.KeyCode == Aimbot.AimKey then
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
         Aimbot.AimKeyDown = true
     end
 end)
-UserInputService.InputEnded:Connect(function(input, gp)
-    if input.UserInputType == Aimbot.AimKey or input.KeyCode == Aimbot.AimKey then
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton2 then
         Aimbot.AimKeyDown = false
         if not Aimbot.StickyTarget then
             Aimbot.CurrentTarget = nil
@@ -1284,7 +1307,12 @@ CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     if not v then
         Aimbot.CurrentTarget = nil
         Aimbot.AimKeyDown = false
+        if Aimbot.FOVCircle then Aimbot.FOVCircle.Visible = false end
     end
+end)
+
+CreateToggle(RivalsPage, "Always On (no RMB)", false, function(v)
+    Aimbot.AlwaysOn = v
 end)
 
 CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
@@ -1303,19 +1331,19 @@ CreateToggle(RivalsPage, "Sticky Target", true, function(v)
     Aimbot.StickyTarget = v
 end)
 
-CreateSlider(RivalsPage, "FOV", 30, 400, 120, 5, function(v)
+CreateSlider(RivalsPage, "FOV", 30, 500, 150, 5, function(v)
     Aimbot.FOV = v
 end)
 
-CreateSlider(RivalsPage, "Smoothness", 0.05, 0.95, 0.25, 0.05, function(v)
+CreateSlider(RivalsPage, "Smoothness", 0.05, 0.95, 0.2, 0.05, function(v)
     Aimbot.Smoothness = v
 end)
 
-CreateSlider(RivalsPage, "Prediction", 0, 0.4, 0.12, 0.01, function(v)
+CreateSlider(RivalsPage, "Prediction", 0, 0.5, 0.15, 0.01, function(v)
     Aimbot.Prediction = v
 end)
 
-CreateSlider(RivalsPage, "Max Distance", 100, 2000, 800, 50, function(v)
+CreateSlider(RivalsPage, "Max Distance", 50, 2000, 1000, 50, function(v)
     Aimbot.MaxDistance = v
 end)
 
