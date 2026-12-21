@@ -29,10 +29,10 @@ local Themes = {
         TextSecondary = Color3.fromRGB(160, 160, 160),
         TextMuted = Color3.fromRGB(110, 110, 110),
         TextAccent = Color3.fromRGB(140, 175, 230),
-        Danger = Color3.fromRGB(210, 75, 75),
+        Danger = Color3.fromRGB(176, 96, 112),
         Knob = Color3.fromRGB(245, 245, 245),
         Border = Color3.fromRGB(50, 50, 50),
-        IconColor = Color3.fromRGB(240, 200, 80),
+        IconColor = Color3.fromRGB(150, 180, 230),
     },
     Light = {
         TitleBar = Color3.fromRGB(245, 245, 247),
@@ -50,7 +50,7 @@ local Themes = {
         TextSecondary = Color3.fromRGB(100, 100, 110),
         TextMuted = Color3.fromRGB(140, 140, 150),
         TextAccent = Color3.fromRGB(60, 110, 190),
-        Danger = Color3.fromRGB(200, 60, 60),
+        Danger = Color3.fromRGB(184, 90, 104),
         Knob = Color3.fromRGB(255, 255, 255),
         Border = Color3.fromRGB(220, 220, 225),
         IconColor = Color3.fromRGB(90, 100, 140),
@@ -119,7 +119,7 @@ local function getTeamColor(plr)
     if plr.Team and plr.Team.TeamColor then
         return plr.Team.TeamColor.Color
     end
-    return Color3.fromRGB(220, 80, 80)
+    return Color3.fromRGB(176, 96, 112)
 end
 
 local function ClearChildren(parent)
