@@ -773,16 +773,14 @@ local function CreatePlayerButton(plr)
     end)
 
     TeleBtn.MouseButton1Click:Connect(function()
-local char = player.Character
-    if char then
-        local tool = char:FindFirstChildOfClass("Tool")
-        if tool then
-            pcall(function()
-                tool:Activate()
-            end)
+        local myRoot = getRoot()
+        local targetChar = plr.Character
+        local targetRoot = targetChar and targetChar:FindFirstChild("HumanoidRootPart")
+        if myRoot and targetRoot then
+            myRoot.CFrame = targetRoot.CFrame + Vector3.new(0, 3, 0)
         end
-    end
-            
+    end)
+
     AttachBtn.MouseButton1Click:Connect(function()
         if TargetPlayer == plr then
             StopAttach()
