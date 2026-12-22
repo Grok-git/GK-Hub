@@ -94,6 +94,13 @@ local Aimbot = {
     SilentPos = nil,
 }
 
+local Triggerbot = {
+    Enabled = false,
+    Delay = 0.03,
+    OnlyWhenAimbot = true,
+    HoldMode = false,
+}
+
 local noclipConnection = nil
 local TargetPlayer = nil
 local AttachConnection = nil
@@ -105,6 +112,8 @@ local CurrentTab = "Universal"
 local Tabs = {}
 local TabButtons = {}
 local ThemedElements = {}
+local triggerConn = nil
+local lastShot = 0
 
 local function RegisterTheme(inst, prop, key)
     table.insert(ThemedElements, {inst = inst, prop = prop, key = key})
@@ -960,7 +969,6 @@ CreateSlider(UniversalPage, "Walk Speed", 16, 150, 50, 1, function(v)
     end
 end)
 
-
 local Lighting = game:GetService("Lighting")
 local Mouse = player:GetMouse()
 local originalLighting = {}
@@ -1380,6 +1388,48 @@ pcall(function()
     end))
 end)
 
+local function canTrigger()
+    if not Triggerbot.Enabled then return false end
+    if Triggerbot.OnlyWhenAimbot then
+        return Aimbot.Enabled and Aimbot.SilentPart ~= nil and Aimbot.SilentPos ~= nil
+    end
+    return true
+end
+
+local function doTrigger()
+    if not canTrigger() then return end
+    local now = tick()
+    if now - lastShot < Triggerbot.Delay then return end
+    lastShot = now
+    pcall(function()
+        if mouse1click then
+            mouse1click()
+        elseif mouse1press and mouse1release then
+            mouse1press()
+            task.wait(0.02)
+            mouse1release()
+        else
+            local vim = game:GetService("VirtualInputManager")
+            vim:SendMouseButtonEvent(0, 0, 0, true, game, 0)
+            task.wait(0.02)
+            vim:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+        end
+    end)
+end
+
+local function SetupTriggerbot(state)
+    if triggerConn then
+        triggerConn:Disconnect()
+        triggerConn = nil
+    end
+    if not state then return end
+    triggerConn = RunService.RenderStepped:Connect(function()
+        if not Triggerbot.Enabled then return end
+        if not canTrigger() then return end
+        doTrigger()
+    end)
+end
+
 CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     Aimbot.Enabled = v
     if not v then
@@ -1397,7 +1447,6 @@ end)
 CreateToggle(RivalsPage, "Show FOV Circle", true, function(v)
     Aimbot.ShowFOV = v
 end)
-
 
 CreateToggle(RivalsPage, "Visible Check", false, function(v)
     Aimbot.VisibleCheck = v
@@ -1421,6 +1470,25 @@ end)
 
 CreateSlider(RivalsPage, "Max Distance", 50, 2000, 1200, 50, function(v)
     Aimbot.MaxDistance = v
+end)
+
+CreateSection(RivalsPage, "  TRIGGERBOT")
+
+CreateToggle(RivalsPage, "Enable Triggerbot", false, function(v)
+    Triggerbot.Enabled = v
+    SetupTriggerbot(v)
+end)
+
+CreateToggle(RivalsPage, "Only When Aimbot", true, function(v)
+    Triggerbot.OnlyWhenAimbot = v
+end)
+
+CreateToggle(RivalsPage, "Hold Mode", false, function(v)
+    Triggerbot.HoldMode = v
+end)
+
+CreateSlider(RivalsPage, "Trigger Delay", 0.01, 0.2, 0.03, 0.01, function(v)
+    Triggerbot.Delay = v
 end)
 
 CreateSection(RivalsPage, "  TARGET PART")
@@ -1605,6 +1673,7 @@ CloseButton.MouseButton1Click:Connect(function()
     if infJumpConn then infJumpConn:Disconnect() end
     if clickTPConn then clickTPConn:Disconnect() end
     if fullbrightConn then fullbrightConn:Disconnect() end
+    if triggerConn then triggerConn:Disconnect() triggerConn = nil end
     restoreLighting()
     Aimbot.Enabled = false
     pcall(function() RunService:UnbindFromRenderStep("GKHubAimbot") end)
