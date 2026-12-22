@@ -773,17 +773,16 @@ local function CreatePlayerButton(plr)
     end)
 
     TeleBtn.MouseButton1Click:Connect(function()
-        local char = player.Character
-        local targetChar = plr.Character
-        if char and targetChar then
-            local myRoot = char:FindFirstChild("HumanoidRootPart")
-            local targetRoot = targetChar:FindFirstChild("HumanoidRootPart")
-            if myRoot and targetRoot then
-                myRoot.CFrame = targetRoot.CFrame + Vector3.new(0, 5, 0)
-            end
+local char = player.Character
+    if char then
+        local tool = char:FindFirstChildOfClass("Tool")
+        if tool then
+            pcall(function()
+                tool:Activate()
+            end)
         end
-    end)
-
+    end
+            
     AttachBtn.MouseButton1Click:Connect(function()
         if TargetPlayer == plr then
             StopAttach()
@@ -1401,21 +1400,33 @@ end
 
 local function doTrigger()
     if not canTrigger() then return end
+
     local now = tick()
     if now - lastShot < Triggerbot.Delay then return end
     lastShot = now
+
+    local char = player.Character
+    if char then
+        local tool = char:FindFirstChildOfClass("Tool")
+        if tool then
+            pcall(function()
+                tool:Activate()
+            end)
+        end
+    end
+
     pcall(function()
         if mouse1click then
             mouse1click()
         elseif mouse1press and mouse1release then
             mouse1press()
-            task.delay(0.012, function()
+            task.delay(0.01, function()
                 pcall(mouse1release)
             end)
         else
             local vim = game:GetService("VirtualInputManager")
             vim:SendMouseButtonEvent(0, 0, 0, true, game, 0)
-            task.delay(0.012, function()
+            task.delay(0.01, function()
                 pcall(function()
                     vim:SendMouseButtonEvent(0, 0, 0, false, game, 0)
                 end)
