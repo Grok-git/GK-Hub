@@ -15,8 +15,8 @@
     }
 
     body {
-      background: #1a1a1a;
-      color: #ffffff;
+      background: #1e1e1e;
+      color: #ebebeb;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       line-height: 1.6;
       min-height: 100vh;
@@ -29,9 +29,9 @@
     }
 
     header {
-      background: #212121;
+      background: #181818;
       padding: 16px 0;
-      border-bottom: 1px solid #2e2e2e;
+      border-bottom: 1px solid #2a2a2a;
     }
 
     .header-inner {
@@ -43,7 +43,7 @@
     .logo {
       font-size: 18px;
       font-weight: 700;
-      color: #fff;
+      color: #ebebeb;
       letter-spacing: -0.3px;
     }
 
@@ -56,47 +56,47 @@
       font-size: 2.4rem;
       font-weight: 700;
       margin-bottom: 10px;
-      color: #fff;
+      color: #ebebeb;
       letter-spacing: -0.5px;
     }
 
     .hero p {
       font-size: 1rem;
-      color: #999;
+      color: #a0a0a0;
       margin-bottom: 36px;
     }
 
     .loadstring-card {
-      background: #2a2a2a;
-      border-radius: 14px;
+      background: #282828;
+      border-radius: 12px;
       overflow: hidden;
       max-width: 480px;
       margin: 0 auto;
-      border: 1px solid #3a3a3a;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.35);
+      border: 1px solid #323232;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
       text-align: left;
     }
 
     .loadstring-bar {
-      background: #212121;
+      background: #181818;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       gap: 8px;
-      border-bottom: 1px solid #333;
+      border-bottom: 1px solid #2a2a2a;
     }
 
     .loadstring-bar .dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: #555;
+      background: #588cdc;
     }
 
     .loadstring-bar .title {
       font-size: 13px;
       font-weight: 600;
-      color: #ccc;
+      color: #a0a0a0;
       margin-left: 4px;
     }
 
@@ -105,7 +105,7 @@
     }
 
     .loadstring-code {
-      background: #1e1e1e;
+      background: #1a1a1a;
       border-radius: 8px;
       padding: 12px 14px;
       font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
@@ -115,12 +115,12 @@
       word-break: break-all;
       white-space: pre-wrap;
       margin-bottom: 12px;
-      border: 1px solid #333;
+      border: 1px solid #323232;
       user-select: all;
     }
 
     .copy-btn {
-      background: #333;
+      background: #588cdc;
       color: #fff;
       border: none;
       padding: 11px 0;
@@ -133,7 +133,7 @@
     }
 
     .copy-btn:hover {
-      background: #404040;
+      background: #4a7bc8;
     }
 
     .copy-btn.copied {
@@ -145,12 +145,12 @@
     }
 
     .section-title {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
-      color: #888;
+      color: #6e6e6e;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 16px;
+      letter-spacing: 1.2px;
+      margin-bottom: 18px;
       text-align: center;
     }
 
@@ -161,34 +161,35 @@
     }
 
     .feature-card {
-      background: #242424;
+      background: #282828;
       padding: 18px 16px;
       border-radius: 10px;
-      border: 1px solid #333;
-      transition: border-color 0.15s;
+      border: 1px solid #323232;
+      transition: border-color 0.15s, background 0.15s;
     }
 
     .feature-card:hover {
-      border-color: #4a4a4a;
+      border-color: #3a3a3a;
+      background: #2e2e2e;
     }
 
     .feature-card h3 {
       font-size: 14px;
       font-weight: 600;
       margin-bottom: 4px;
-      color: #fff;
+      color: #ebebeb;
     }
 
     .feature-card p {
       font-size: 12px;
-      color: #888;
+      color: #a0a0a0;
     }
 
     footer {
       text-align: center;
       padding: 32px 0;
       border-top: 1px solid #2a2a2a;
-      color: #666;
+      color: #6e6e6e;
       font-size: 12px;
     }
 
@@ -197,7 +198,7 @@
     }
 
     .footer-links a {
-      color: #777;
+      color: #6e6e6e;
       margin: 0 10px;
       text-decoration: none;
       font-size: 12px;
@@ -205,14 +206,14 @@
     }
 
     .footer-links a:hover {
-      color: #ccc;
+      color: #a0a0a0;
     }
 
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.8);
+      background: rgba(0,0,0,0.75);
       z-index: 1000;
       align-items: center;
       justify-content: center;
@@ -220,38 +221,39 @@
     }
 
     .modal-content {
-      background: #242424;
+      background: #282828;
       width: 100%;
       max-width: 560px;
       max-height: 80vh;
       overflow-y: auto;
       border-radius: 12px;
-      border: 1px solid #333;
+      border: 1px solid #323232;
     }
 
     .modal-header {
-      background: #1e1e1e;
+      background: #181818;
       padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid #333;
+      border-bottom: 1px solid #2a2a2a;
     }
 
     .modal-header h2 {
       font-size: 14px;
       font-weight: 600;
+      color: #ebebeb;
     }
 
     .close-btn {
       font-size: 20px;
       cursor: pointer;
-      color: #777;
+      color: #6e6e6e;
       line-height: 1;
     }
 
     .close-btn:hover {
-      color: #fff;
+      color: #ebebeb;
     }
 
     .modal-body {
@@ -260,7 +262,7 @@
 
     .modal-body h3 {
       margin: 16px 0 6px;
-      color: #ddd;
+      color: #ebebeb;
       font-size: 13px;
     }
 
@@ -269,13 +271,13 @@
     }
 
     .modal-body p {
-      color: #999;
+      color: #a0a0a0;
       font-size: 12.5px;
       margin-bottom: 10px;
     }
 
     .modal-body strong {
-      color: #eee;
+      color: #ebebeb;
     }
 
     ::-webkit-scrollbar {
@@ -285,7 +287,7 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: #444;
+      background: #3a3a3a;
       border-radius: 3px;
     }
 
@@ -377,7 +379,11 @@
         </div>
         <div class="feature-card">
           <h3>Rivals Aimbot</h3>
-          <p>Roblox Rivals-exclusive aimbot</p>
+          <p>Silent aim + FOV + prediction</p>
+        </div>
+        <div class="feature-card">
+          <h3>Triggerbot</h3>
+          <p>Auto fire when locked on target</p>
         </div>
       </div>
     </div>
