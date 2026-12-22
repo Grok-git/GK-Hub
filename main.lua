@@ -1360,7 +1360,6 @@ end)
 
 CreateToggle(RivalsPage, "Enable Aimbot", false, function(v)
     Aimbot.Enabled = v
-    setRMBBlocked(v)
     if not v then
         Aimbot.CurrentTarget = nil
         Aimbot.SilentPart = nil
