@@ -719,43 +719,45 @@ local function CreatePlayerButton(plr)
     local TeleBtn = Instance.new("TextButton")
     TeleBtn.Size = UDim2.new(0, 42, 0, 24)
     TeleBtn.Position = UDim2.new(1, -98, 0.5, -12)
-    TeleBtn.BackgroundColor3 = Theme.AccentDim
+    TeleBtn.BackgroundColor3 = Theme.Track
     TeleBtn.BorderSizePixel = 0
     TeleBtn.Text = "TP"
-    TeleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    TeleBtn.TextSize = 12
-    TeleBtn.Font = Enum.Font.GothamBold
+    TeleBtn.TextColor3 = Theme.TextPrimary
+    TeleBtn.TextSize = 10
+    TeleBtn.Font = Enum.Font.Gotham
     TeleBtn.AutoButtonColor = false
     TeleBtn.Parent = BtnFrame
-    Instance.new("UICorner", TeleBtn).CornerRadius = UDim.new(0, 6)
-    RegisterTheme(TeleBtn, "BackgroundColor3", "AccentDim")
+    Instance.new("UICorner", TeleBtn).CornerRadius = UDim.new(1, 0)
+    RegisterTheme(TeleBtn, "BackgroundColor3", "Track")
+    RegisterTheme(TeleBtn, "TextColor3", "TextPrimary")
 
     local AttachBtn = Instance.new("TextButton")
     AttachBtn.Size = UDim2.new(0, 48, 0, 24)
     AttachBtn.Position = UDim2.new(1, -50, 0.5, -12)
-    AttachBtn.BackgroundColor3 = Theme.Danger
+    AttachBtn.BackgroundColor3 = Theme.Track
     AttachBtn.BorderSizePixel = 0
     AttachBtn.Text = "ATTACH"
-    AttachBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    AttachBtn.TextSize = 11
-    AttachBtn.Font = Enum.Font.GothamBold
+    AttachBtn.TextColor3 = Theme.TextPrimary
+    AttachBtn.TextSize = 10
+    AttachBtn.Font = Enum.Font.Gotham
     AttachBtn.AutoButtonColor = false
     AttachBtn.Parent = BtnFrame
-    Instance.new("UICorner", AttachBtn).CornerRadius = UDim.new(0, 6)
-    RegisterTheme(AttachBtn, "BackgroundColor3", "Danger")
+    Instance.new("UICorner", AttachBtn).CornerRadius = UDim.new(1, 0)
+    RegisterTheme(AttachBtn, "BackgroundColor3", "Track")
+    RegisterTheme(AttachBtn, "TextColor3", "TextPrimary")
 
     TeleBtn.MouseEnter:Connect(function()
-        TweenService:Create(TeleBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.Accent}):Play()
+        TweenService:Create(TeleBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.CardHover}):Play()
     end)
     TeleBtn.MouseLeave:Connect(function()
-        TweenService:Create(TeleBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.AccentDim}):Play()
+        TweenService:Create(TeleBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.Track}):Play()
     end)
 
     AttachBtn.MouseEnter:Connect(function()
-        TweenService:Create(AttachBtn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(200, 110, 125)}):Play()
+        TweenService:Create(AttachBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.CardHover}):Play()
     end)
     AttachBtn.MouseLeave:Connect(function()
-        TweenService:Create(AttachBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.Danger}):Play()
+        TweenService:Create(AttachBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.Track}):Play()
     end)
 
     TeleBtn.MouseButton1Click:Connect(function()
