@@ -649,7 +649,7 @@ TabButtons["Universal"].Indicator.Visible = true
 CreateSection(UniversalPage, "  PLAYER CONTROL")
 
 local TeleportSection = Instance.new("Frame")
-TeleportSection.Size = UDim2.new(1, 0, 0, 148)
+TeleportSection.Size = UDim2.new(1, 0, 0, 168)
 TeleportSection.BackgroundColor3 = Theme.Card
 TeleportSection.BorderSizePixel = 0
 TeleportSection.Parent = UniversalPage
@@ -696,50 +696,67 @@ end
 
 local function CreatePlayerButton(plr)
     local BtnFrame = Instance.new("Frame")
-    BtnFrame.Size = UDim2.new(1, -4, 0, 28)
-    BtnFrame.BackgroundTransparency = 1
+    BtnFrame.Size = UDim2.new(1, -4, 0, 36)
+    BtnFrame.BackgroundColor3 = Theme.Input
+    BtnFrame.BorderSizePixel = 0
     BtnFrame.Parent = PlayerList
+    Instance.new("UICorner", BtnFrame).CornerRadius = UDim.new(0, 8)
+    RegisterTheme(BtnFrame, "BackgroundColor3", "Input")
 
     local NameLabel = Instance.new("TextLabel")
-    NameLabel.Size = UDim2.new(0.48, 0, 1, 0)
-    NameLabel.BackgroundColor3 = Theme.Input
-    NameLabel.BorderSizePixel = 0
-    NameLabel.Text = "  " .. plr.Name
+    NameLabel.Size = UDim2.new(1, -110, 1, 0)
+    NameLabel.Position = UDim2.new(0, 12, 0, 0)
+    NameLabel.BackgroundTransparency = 1
+    NameLabel.Text = plr.Name
     NameLabel.TextColor3 = Theme.TextPrimary
-    NameLabel.TextSize = 12
-    NameLabel.Font = Enum.Font.Gotham
+    NameLabel.TextSize = 13
+    NameLabel.Font = Enum.Font.GothamMedium
     NameLabel.TextXAlignment = Enum.TextXAlignment.Left
     NameLabel.TextTruncate = Enum.TextTruncate.AtEnd
     NameLabel.Parent = BtnFrame
-    Instance.new("UICorner", NameLabel).CornerRadius = UDim.new(0, 6)
-    RegisterTheme(NameLabel, "BackgroundColor3", "Input")
     RegisterTheme(NameLabel, "TextColor3", "TextPrimary")
 
     local TeleBtn = Instance.new("TextButton")
-    TeleBtn.Size = UDim2.new(0.20, -4, 1, 0)
-    TeleBtn.Position = UDim2.new(0.50, 0, 0, 0)
+    TeleBtn.Size = UDim2.new(0, 42, 0, 24)
+    TeleBtn.Position = UDim2.new(1, -98, 0.5, -12)
     TeleBtn.BackgroundColor3 = Theme.AccentDim
     TeleBtn.BorderSizePixel = 0
     TeleBtn.Text = "TP"
     TeleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    TeleBtn.TextSize = 11
+    TeleBtn.TextSize = 12
     TeleBtn.Font = Enum.Font.GothamBold
+    TeleBtn.AutoButtonColor = false
     TeleBtn.Parent = BtnFrame
     Instance.new("UICorner", TeleBtn).CornerRadius = UDim.new(0, 6)
     RegisterTheme(TeleBtn, "BackgroundColor3", "AccentDim")
 
     local AttachBtn = Instance.new("TextButton")
-    AttachBtn.Size = UDim2.new(0.28, -4, 1, 0)
-    AttachBtn.Position = UDim2.new(0.72, 0, 0, 0)
+    AttachBtn.Size = UDim2.new(0, 48, 0, 24)
+    AttachBtn.Position = UDim2.new(1, -50, 0.5, -12)
     AttachBtn.BackgroundColor3 = Theme.Danger
     AttachBtn.BorderSizePixel = 0
     AttachBtn.Text = "ATTACH"
     AttachBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-    AttachBtn.TextSize = 10
+    AttachBtn.TextSize = 11
     AttachBtn.Font = Enum.Font.GothamBold
+    AttachBtn.AutoButtonColor = false
     AttachBtn.Parent = BtnFrame
     Instance.new("UICorner", AttachBtn).CornerRadius = UDim.new(0, 6)
     RegisterTheme(AttachBtn, "BackgroundColor3", "Danger")
+
+    TeleBtn.MouseEnter:Connect(function()
+        TweenService:Create(TeleBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.Accent}):Play()
+    end)
+    TeleBtn.MouseLeave:Connect(function()
+        TweenService:Create(TeleBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.AccentDim}):Play()
+    end)
+
+    AttachBtn.MouseEnter:Connect(function()
+        TweenService:Create(AttachBtn, TweenInfo.new(0.12), {BackgroundColor3 = Color3.fromRGB(200, 110, 125)}):Play()
+    end)
+    AttachBtn.MouseLeave:Connect(function()
+        TweenService:Create(AttachBtn, TweenInfo.new(0.12), {BackgroundColor3 = Theme.Danger}):Play()
+    end)
 
     TeleBtn.MouseButton1Click:Connect(function()
         local char = player.Character
