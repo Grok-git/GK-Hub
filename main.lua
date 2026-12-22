@@ -349,6 +349,9 @@ local function ApplyTheme(name)
     else
         BuildMoonIcon(IconContainer, Theme.IconColor)
     end
+    if type(setTargetPartMode) == "function" then
+        setTargetPartMode(Aimbot.TargetPart)
+    end
 end
 
 ThemeBtn.MouseButton1Click:Connect(function()
@@ -704,7 +707,7 @@ local function CreatePlayerButton(plr)
     RegisterTheme(BtnFrame, "BackgroundColor3", "Input")
 
     local NameLabel = Instance.new("TextLabel")
-    NameLabel.Size = UDim2.new(1, -110, 1, 0)
+    NameLabel.Size = UDim2.new(1, -94, 1, 0)
     NameLabel.Position = UDim2.new(0, 12, 0, 0)
     NameLabel.BackgroundTransparency = 1
     NameLabel.Text = plr.Name
@@ -717,8 +720,8 @@ local function CreatePlayerButton(plr)
     RegisterTheme(NameLabel, "TextColor3", "TextPrimary")
 
     local TeleBtn = Instance.new("TextButton")
-    TeleBtn.Size = UDim2.new(0, 42, 0, 24)
-    TeleBtn.Position = UDim2.new(1, -98, 0.5, -12)
+    TeleBtn.Size = UDim2.new(0, 36, 0, 24)
+    TeleBtn.Position = UDim2.new(1, -82, 0.5, -12)
     TeleBtn.BackgroundColor3 = Theme.Track
     TeleBtn.BorderSizePixel = 0
     TeleBtn.Text = "TP"
@@ -732,11 +735,11 @@ local function CreatePlayerButton(plr)
     RegisterTheme(TeleBtn, "TextColor3", "TextPrimary")
 
     local AttachBtn = Instance.new("TextButton")
-    AttachBtn.Size = UDim2.new(0, 48, 0, 24)
-    AttachBtn.Position = UDim2.new(1, -50, 0.5, -12)
+    AttachBtn.Size = UDim2.new(0, 36, 0, 24)
+    AttachBtn.Position = UDim2.new(1, -42, 0.5, -12)
     AttachBtn.BackgroundColor3 = Theme.Track
     AttachBtn.BorderSizePixel = 0
-    AttachBtn.Text = "ATTACH"
+    AttachBtn.Text = "AT"
     AttachBtn.TextColor3 = Theme.TextPrimary
     AttachBtn.TextSize = 10
     AttachBtn.Font = Enum.Font.Gotham
