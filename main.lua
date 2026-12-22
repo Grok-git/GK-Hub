@@ -1390,10 +1390,13 @@ end)
 
 local function canTrigger()
     if not Triggerbot.Enabled then return false end
-    if Triggerbot.OnlyWhenAimbot then
-        return Aimbot.Enabled and Aimbot.SilentPart ~= nil and Aimbot.SilentPos ~= nil
+    if Aimbot.Enabled then
+        return Aimbot.SilentPart ~= nil and Aimbot.SilentPos ~= nil
     end
-    return true
+    if not Triggerbot.OnlyWhenAimbot then
+        return true
+    end
+    return false
 end
 
 local function doTrigger()
@@ -1406,13 +1409,17 @@ local function doTrigger()
             mouse1click()
         elseif mouse1press and mouse1release then
             mouse1press()
-            task.wait(0.02)
-            mouse1release()
+            task.delay(0.012, function()
+                pcall(mouse1release)
+            end)
         else
             local vim = game:GetService("VirtualInputManager")
             vim:SendMouseButtonEvent(0, 0, 0, true, game, 0)
-            task.wait(0.02)
-            vim:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+            task.delay(0.012, function()
+                pcall(function()
+                    vim:SendMouseButtonEvent(0, 0, 0, false, game, 0)
+                end)
+            end)
         end
     end)
 end
