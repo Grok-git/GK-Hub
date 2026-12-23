@@ -1385,6 +1385,66 @@ pcall(function()
     end))
 end)
 
+local function isTargetVisibleForTrigger(part, character)
+    if not part then return false end
+    local origin = Camera.CFrame.Position
+    local targetPos = part.Position
+    local direction = targetPos - origin
+    local distance = direction.Magnitude
+    if distance < 1 then return true end
+
+    local params = RaycastParams.new()
+    params.FilterType = Enum.RaycastFilterType.Exclude
+    local filterList = {}
+    if player.Character then table.insert(filterList, player.Character) end
+    if character then table.insert(filterList, character) end
+    params.FilterDescendantsInstances = filterList
+    params.IgnoreWater = true
+
+    local result = workspace:Raycast(origin, direction.Unit * distance, params)
+    if not result then return true end
+    if character and result.Instance:IsDescendantOf(character) then return true end
+    return false
+end
+
+local function getTriggerTarget()
+    if Aimbot.Enabled and Aimbot.SilentPart and Aimbot.SilentPos then
+        local char = Aimbot.CurrentTarget and Aimbot.CurrentTarget.Character
+        if isTargetVisibleForTrigger(Aimbot.SilentPart, char) then
+            return Aimbot.SilentPart, char
+        end
+        return nil
+    end
+
+    local center = getScreenCenter()
+    local closestPart, closestChar, closestDist = nil, nil, 25
+
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player then
+            local char = plr.Character
+            if char then
+                local hum = char:FindFirstChildOfClass("Humanoid")
+                if hum and hum.Health > 0 then
+                    local part = getTargetPart(char)
+                    if part and isTargetVisibleForTrigger(part, char) then
+                        local screenPos, onScreen = Camera:WorldToViewportPoint(part.Position)
+                        if onScreen and screenPos.Z > 0 then
+                            local dist = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
+                            if dist < closestDist then
+                                closestDist = dist
+                                closestPart = part
+                                closestChar = char
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    return closestPart, closestChar
+end
+
 local function canTrigger()
     if not Triggerbot.Enabled then return false end
 
@@ -1394,11 +1454,12 @@ local function canTrigger()
         end
     end
 
-    if Triggerbot.OnlyWhenAimbot then
-        return Aimbot.Enabled and Aimbot.SilentPart ~= nil and Aimbot.SilentPos ~= nil
+    if Triggerbot.OnlyWhenAimbot and Aimbot.Enabled then
+        return Aimbot.SilentPart ~= nil and Aimbot.SilentPos ~= nil
     end
 
-    return true
+    local part = getTriggerTarget()
+    return part ~= nil
 end
 
 local function doTrigger()
@@ -1407,6 +1468,9 @@ local function doTrigger()
     local now = tick()
     if now - lastShot < Triggerbot.Delay then return end
     lastShot = now
+
+    local part = select(1, getTriggerTarget())
+    if not part then return end
 
     local char = player.Character
     if char then
